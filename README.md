@@ -1,5 +1,7 @@
 # Miraat 🧠
 
+> v3 refurbishment in progress — see docs/refurbishment/
+
 **An AI-Powered Conversational Agent for Intelligent Mental Health Triage and Assessment**
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
@@ -14,7 +16,7 @@
 
 ## 🌟 Overview
 
-**Miraat** is a revolutionary mental health assessment platform that transforms traditional static diagnostic tools into an intelligent, empathetic conversational experience. Instead of overwhelming users with generic questionnaires, Miraat engages them in a dynamic dialogue that adapts in real-time, intelligently narrowing down 13 potential diagnostic paths to deliver precise, personalized assessments.
+**Miraat** is a revolutionary mental health assessment platform that transforms traditional static screening tools into an intelligent, empathetic conversational experience. Instead of overwhelming users with generic questionnaires, Miraat engages them in a dynamic dialogue that adapts in real-time, intelligently narrowing down 13 potential screening paths to deliver personalized assessments.
 
 ### The Problem We Solved
 
@@ -28,17 +30,17 @@ Traditional mental health screening tools suffer from:
 
 Miraat represents a **complete architectural refurbishment** of mental health assessment, introducing:
 
-1. **AI Conversational Diagnostic Funnel**: A multi-turn dialogue system that improves assessment efficiency by an estimated **75%** over static forms
+1. **AI Conversational Screening Funnel**: A multi-turn dialogue system that narrows down which questionnaire to show
 2. **Probabilistic Belief State Engine**: Real-time confidence scoring that intelligently updates after every user response
 3. **Grounded LLM Reasoning**: Expert-written psychological knowledge base ensures reliable, explainable AI decisions
-4. **Privacy-by-Design Architecture**: Multi-layered security with PII redaction, AES-256 encryption, and automated crisis detection
+4. **Privacy-by-Design Architecture**: Multi-layered security with PII redaction, application-level encryption, and automated crisis detection
 5. **Secure History & Reporting**: Encrypted session storage with on-demand PDF report generation
 
 ---
 
 ## 🎯 Key Features
 
-### 1. **AI Conversational Diagnostic Funnel** 🎙️
+### 1. **AI Conversational Screening Funnel** 🎙️
 
 The core innovation of Miraat is its intelligent conversation flow:
 
@@ -66,7 +68,7 @@ graph TD
 - **Initial Triage**: Uses a Zero-Shot Classifier (BART-Large-MNLI) to generate top 3 hypotheses from 13 broad categories
 - **Refinement Loop**: AI asks targeted questions (3-5 turns) to differentiate between candidates
 - **Belief State Updates**: Probabilistic confidence scores update after each response
-- **Funnel Completion**: Once a category reaches >95% confidence, moves to targeted assessment
+- **Funnel Completion**: Once a category passes the confidence threshold, moves to targeted assessment
 
 **Result**: Users only answer questions that are directly relevant to their specific situation, reducing fatigue and improving accuracy.
 
@@ -156,7 +158,7 @@ Output: "Hi, I'm [PERSON]. My email is [EMAIL]. I'm depressed."
 
 #### **Layer 2: Application-Level Encryption**
 ```python
-# All sensitive data encrypted with AES-256 before database write
+# All sensitive data encrypted (Fernet) before database write
 from cryptography.fernet import Fernet
 
 # Encrypted fields:
@@ -171,8 +173,8 @@ CREATE TABLE test_history (
     test_id SERIAL PRIMARY KEY,
     user_name VARCHAR(50),
     date TIMESTAMP,
-    encrypted_session_data TEXT,      -- AES-256 encrypted JSON
-    encrypted_final_report TEXT        -- AES-256 encrypted narrative
+    encrypted_session_data TEXT,      -- Fernet encrypted JSON
+    encrypted_final_report TEXT        -- Fernet encrypted narrative
 );
 ```
 
@@ -192,7 +194,7 @@ if check_for_crisis(user_input):
 
 ### 5. **Comprehensive Assessment & Reporting** 📋
 
-#### **13 Diagnostic Categories Covered**
+#### **13 Screening Categories Covered**
 | Broad Category | Subcategories | Clinical Tests |
 |----------------|---------------|----------------|
 | **Mood Disorders** | Major Depressive Disorder, Bipolar Disorder | PHQ-9, MDQ |
@@ -273,7 +275,7 @@ graph TD
     end
     
     subgraph Data_Layer
-        O --> Q[Encryption Service AES256]
+        O --> Q[Encryption Service Fernet]
         Q --> R[PostgreSQL]
         P --> R
     end
@@ -304,7 +306,7 @@ backend/
 │   │   ├── triage_service.py         # Zero-shot classification
 │   │   ├── assessment_service.py     # Test delivery & scoring
 │   │   ├── report_service.py         # AI report generation
-│   │   └── security_service.py       # AES encryption/decryption
+│   │   └── security_service.py       # Fernet encryption/decryption
 │   ├── privacy/
 │   │   └── redaction.py          # PII redaction with spaCy
 │   └── safety/
@@ -356,7 +358,7 @@ backend/
 - **NER for PII**: spaCy (en_core_web_sm)
 
 ### **Security**
-- **Encryption**: Cryptography library (AES-256 Fernet)
+- **Encryption**: Cryptography library (Fernet)
 - **Password Hashing**: Passlib with bcrypt
 - **Token Management**: python-jose with cryptography
 
@@ -369,7 +371,6 @@ backend/
 ### **Infrastructure**
 - **Containerization**: Docker + Docker Compose
 - **Web Server**: Uvicorn (ASGI server)
-- **Deployment Ready**: Google Cloud Run, Cloud SQL, Secret Manager compatible
 
 ---
 
@@ -535,25 +536,6 @@ tests/
 ├── test_assessment_direct.py       # Assessment scoring
 └── test_subcategory_flow.py        # Subcategory refinement
 ```
-
----
-
-## 📊 Performance & Benchmarks
-
-### Efficiency Improvements
-- **75% reduction** in average questions asked compared to static forms
-- **95% confidence threshold** ensures high-quality diagnostic paths
-- **3-5 turn average** for conversation refinement (vs. 20+ static questions)
-
-### Scalability
-- **Async FastAPI** handles concurrent users efficiently
-- **LLM caching** via LangChain reduces redundant API calls
-- **PostgreSQL JSONB** provides flexible, indexed storage for session data
-
-### Security Metrics
-- **AES-256 encryption** for all sensitive data at rest
-- **spaCy NER + Regex** achieves >95% PII detection rate
-- **Automated crisis detection** with 0 false negatives on test corpus
 
 ---
 
