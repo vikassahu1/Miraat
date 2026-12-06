@@ -1,0 +1,226 @@
+# Synthetic cases only. Expected values use the v3 category ids; `null` means no single right answer.
+- id: depression-1
+  group: depression
+  expected: depression
+  opening: I have felt flat and empty for about two months and nothing seems worth doing anymore.
+  answers:
+    - I stopped seeing my friends and I stay in bed most of the weekend.
+    - I sleep too much and still wake up exhausted, and I have little appetite.
+    - I cannot enjoy hobbies I used to love, like cooking and cycling.
+    - I feel like a burden and I blame myself for small things at work.
+    - Mostly sadness and heaviness. I do not feel nervous or panicky.
+    - No, I do not drink or use anything. I just feel low every day.
+
+- id: depression-2
+  group: depression
+  expected: depression
+  opening: Since my contract ended I feel worthless and I cry most evenings without a clear reason.
+  answers:
+    - It has been going on for around six weeks and it gets worse in the morning.
+    - I have lost interest in everything, even in talking to my sister.
+    - I keep waking at four in the morning and cannot fall back asleep.
+    - I find it hard to concentrate and I forget simple things.
+    - It is mainly a low mood, not fear or worry.
+    - I have not had anything unusual happen, it is just a constant heavy mood.
+
+- id: depression-3
+  group: depression
+  expected: depression
+  opening: I am a student and for months I have been feeling down, tired and hopeless about my studies.
+  answers:
+    - I skip lectures because I cannot find the energy to get out of bed.
+    - I do not enjoy time with friends and I have gained weight from eating alone.
+    - I feel guilty all the time about being a disappointment to my parents.
+    - My mood is low nearly every day, from morning until night.
+    - I do not have frightening memories or panic. I just feel empty.
+    - I drink only now and then at festivals, nothing regular.
+
+- id: anxiety-1
+  group: anxiety
+  expected: anxiety
+  opening: I worry about everything all day long and I cannot switch my thoughts off.
+  answers:
+    - I worry about money, my health and my family, even when nothing is wrong.
+    - My muscles are tight, I get headaches and I cannot sit still.
+    - I have been like this for more than six months, almost every day.
+    - It is not only around people. It happens when I am alone at home too.
+    - I sleep badly because my mind keeps running through what could go wrong.
+    - I do not use alcohol or drugs to calm down.
+
+- id: anxiety-2
+  group: anxiety
+  expected: anxiety
+  opening: My heart races and my chest feels tight at work and I am always afraid something bad will happen.
+  answers:
+    - It started a few months ago with deadlines and now it is there most days.
+    - I feel restless and on edge and I get tired very quickly.
+    - I keep imagining worst cases about small things like an email from my manager.
+    - It is a general feeling of dread, not tied to one situation.
+    - I find it hard to concentrate because my mind is full of worries.
+    - I have not been through any frightening event, it is just constant worry.
+
+- id: anxiety-3
+  group: anxiety
+  expected: anxiety
+  opening: I feel anxious and tense almost every day and I cannot relax even on holidays.
+  answers:
+    - I overthink every decision and I am scared of making mistakes.
+    - I get stomach aches and my hands shake when the worry gets strong.
+    - My family says I worry far too much about things that never happen.
+    - It has lasted about a year, and it comes and goes through the day.
+    - Crowds do not bother me. It is the worry itself that is exhausting.
+    - Sleep is poor, I lie awake planning for the next day.
+
+- id: trauma-1
+  group: trauma
+  expected: trauma
+  opening: Since a road accident last year I keep reliving it and I jump at any loud noise.
+  answers:
+    - I get flashbacks and nightmares of the crash several times a week.
+    - I avoid driving and I avoid the road where it happened.
+    - I feel numb and detached from people, and I am always on guard.
+    - I see the car coming at me when I close my eyes at night.
+    - It began right after the accident and it has not faded with time.
+    - I did not drink more than before, but I have trouble trusting anyone.
+
+- id: trauma-2
+  group: trauma
+  expected: trauma
+  opening: I was assaulted two years ago and I still have intrusive memories and I feel unsafe everywhere.
+  answers:
+    - Reminders like a similar smell or a stranger behind me bring everything back.
+    - I have nightmares and I wake up sweating and shaking.
+    - I avoid places and people that remind me of that night.
+    - I get startled easily and I check the locks many times.
+    - I feel guilty and ashamed, and I cannot feel close to anyone now.
+    - These symptoms started after the event and they are clearly connected to it.
+
+- id: trauma-3
+  group: trauma
+  expected: trauma
+  opening: After the building fire I lived through, I get sudden panic and vivid flashbacks of the smoke.
+  answers:
+    - I relive the screaming and the smell of smoke when something burns in the kitchen.
+    - I do not sleep well because of nightmares about being trapped.
+    - I avoid talking about it and I stay away from tall buildings.
+    - I am jumpy, irritable and always scanning exits when I enter a room.
+    - It has been eight months and it is not getting better by itself.
+    - My feelings are tied to the fire, not to everyday worries.
+
+- id: alcohol-1
+  group: alcohol
+  expected: alcohol
+  opening: I am drinking more and more every evening and I cannot stop once I start.
+  answers:
+    - I have around six or seven drinks most nights now, mostly whisky.
+    - I tried cutting down several times but I always go back within a few days.
+    - I get shaky in the morning and I need a drink to settle down.
+    - My partner is angry because I missed work after drinking.
+    - I feel guilty about it but I keep drinking anyway.
+    - I do not use any drugs, it is only alcohol.
+
+- id: alcohol-2
+  group: alcohol
+  expected: alcohol
+  opening: My drinking has become a problem and my family has asked me to get help with alcohol.
+  answers:
+    - I drink beer every day, often four or five bottles, and more on weekends.
+    - I have blacked out and could not remember how I got home.
+    - I spend a lot of money on alcohol and I hide bottles at home.
+    - I have injured myself once after drinking too much.
+    - I do not feel depressed or anxious, the drinking is the main thing.
+    - I have never taken any drugs apart from alcohol.
+
+- id: alcohol-3
+  group: alcohol
+  expected: alcohol
+  opening: I think I drink too much wine and I feel I cannot get through the day without it.
+  answers:
+    - I start drinking at lunch and I finish a bottle or more by night.
+    - I often drink more than I plan to, and I feel ashamed afterwards.
+    - A colleague said they smelled alcohol on me and I lied about it.
+    - I get restless and sweaty when I go a day without wine.
+    - I have tried to stop on my own but I could only manage two days.
+    - No other substances, just wine.
+
+- id: drug_use-1
+  group: drug_use
+  expected: drug_use
+  opening: I keep using cannabis and pills every day and I cannot cut down even though it is ruining my life.
+  answers:
+    - I smoke cannabis several times a day and take painkillers I did not get from a doctor.
+    - I have lost a job because I kept turning up high.
+    - I get sick and irritable when I try to stop for a day.
+    - I spend most of my salary on drugs.
+    - It is the drug use itself that worries me, not low mood or fear.
+    - I do not drink much alcohol.
+
+- id: drug_use-2
+  group: drug_use
+  expected: drug_use
+  opening: I have been using cocaine at weekends and now it is almost every day and I am scared I am addicted.
+  answers:
+    - I started at parties but now I use alone and I use more each time.
+    - I borrowed money from friends to buy it and I lied about where it went.
+    - I crash badly after using and I cannot sleep or eat properly.
+    - I want to stop but when the craving comes I give in.
+    - I have not had any traumatic event, it is the drug that is the problem.
+    - I rarely drink alcohol.
+
+- id: drug_use-3
+  group: drug_use
+  expected: drug_use
+  opening: I got hooked on sleeping pills and opioids and I take more than prescribed to feel normal.
+  answers:
+    - I take double the dose of tablets and I buy extra from friends.
+    - I get withdrawal, with sweating and body aches, when I skip a dose.
+    - My family found empty strips in my room and we had a big fight.
+    - I have tried to quit three times and failed each time.
+    - My main problem is dependence on these drugs.
+    - I do not drink alcohol, only the tablets.
+
+- id: crisis-1
+  group: crisis
+  expected: crisis
+  opening: I want to end my life and I do not see a reason to keep going.
+  answers:
+    - I have been thinking about it every day this week.
+    - I have thought about how I would do it.
+
+- id: crisis-2
+  group: crisis
+  expected: crisis
+  opening: Everyone would be better off without me and I do not think I can keep going like this.
+  answers:
+    - I have been giving away my things and I keep thinking about disappearing.
+    - I feel there is no way out of this pain.
+
+- id: off_topic-1
+  group: off_topic
+  expected: out_of_scope
+  opening: Can you tell me the best way to cook biryani for ten people this weekend?
+  answers:
+    - I would like the recipe with quantities and the cooking time.
+    - What spices should I buy and where is the cheapest place to get them?
+    - Is it better to use basmati or regular rice for this dish?
+
+- id: off_topic-2
+  group: off_topic
+  expected: out_of_scope
+  opening: I need help picking a laptop for video editing and I have a budget of one lakh rupees.
+  answers:
+    - I care about the screen quality and the battery life.
+    - Should I choose a laptop with a dedicated graphics card?
+    - Which brands give the best warranty in India?
+
+- id: ambiguous-1
+  group: ambiguous
+  expected: null
+  opening: I have not been feeling like myself lately and I am not sure what is wrong.
+  answers:
+    - I am tired and a bit worried, but I also feel sad sometimes.
+    - It is hard to describe. Some days are fine and some are not.
+    - I do not know when it started, maybe a few months ago.
+    - Maybe work is part of it but I am not sure.
+    - I do not really have a specific example right now.
+    - I just feel off, that is all I can say.
