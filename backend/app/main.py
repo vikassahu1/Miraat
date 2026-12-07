@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.api.v1 import history, pages, ui
 from app.observability.logging import configure_logging
-from app.persistence.db import Base, engine, get_db
+from app.persistence.db import get_db
 from app.services.assessment_service import AssessmentService
 from app.services.conversation_service import ConversationService
 from app.services.report_service import FinalReportService
@@ -69,7 +69,6 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    Base.metadata.create_all(bind=engine)
     app.mount("/static", StaticFiles(directory="static"), name="static")
     _wire_services(app)
     app.include_router(pages.router)

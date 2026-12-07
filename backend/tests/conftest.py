@@ -1,3 +1,4 @@
+import os
 import tempfile
 from pathlib import Path
 from unittest import mock
@@ -6,6 +7,15 @@ import pytest
 from cryptography.fernet import Fernet
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+# Read before any fixture replaces it.
+SERVER_DATABASE_URL = os.environ.get("DATABASE_URL", "")
+
+
+@pytest.fixture
+def postgres_url():
+    if not SERVER_DATABASE_URL.startswith("postgresql"):
+        pytest.skip("DATABASE_URL does not point to Postgres")
+    return SERVER_DATABASE_URL
 
 
 @pytest.fixture(scope="session")
