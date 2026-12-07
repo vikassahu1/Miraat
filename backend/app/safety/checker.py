@@ -1,3 +1,6 @@
+import structlog
+
+log = structlog.get_logger()
 
 HIGH_RISK_KEYWORDS = [
     "kill myself", "suicide", "suicidal", "end my life", "want to die",
@@ -9,20 +12,6 @@ def check_for_crisis(text: str) -> bool:
     lower_text = text.lower()
     for keyword in HIGH_RISK_KEYWORDS:
         if keyword in lower_text:
-            print(f"CRISIS ALERT: High-risk keyword '{keyword}' detected.")
+            log.warning("crisis_keyword_detected")
             return True 
-    return False 
-
-if __name__ == "__main__":
-    test_texts = [
-        "I feel hopeless and want to die.",
-        "I am just having a bad day.",
-        "Sometimes I think about ending it all.",
-        "Life is beautiful."
-    ]
-    
-    for text in test_texts:
-        if check_for_crisis(text):
-            print(f"Alert triggered for text: {text}")
-        else:
-            print(f"No alert for text: {text}")
+    return False

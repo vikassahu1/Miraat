@@ -3,11 +3,13 @@ from app.services.schemas import SessionData, Pair, TestData, QuestionData, Asse
 from app.services.report_service import FinalReportService
 from core_logic.Assessment.test_inference import get_inference
 from app.services.security_service import EncryptionService
-from core_logic.Accessories.logger import logging
-from core_logic.Data.database import TestHistory
+from app.persistence.models import TestHistory
 from copy import deepcopy
 import json
-import os 
+
+import structlog
+
+log = structlog.get_logger()
 
 
 class AssessmentService:
@@ -55,7 +57,6 @@ class AssessmentService:
         # Convert each dict to a QuestionData object
         questions = [QuestionData(**q) for q in raw_questions]
 
-        print(f"Fetching full test for category: {final_category}")
 
         return TestData(
             test_name=test_name if test_name else "Unknown Test",
@@ -69,20 +70,10 @@ class AssessmentService:
         """
         Score the assessment and generate the final report
         """
-        logging.info(f"[AssessmentService] Scoring assessment for category: {session_data.final_category}")
-        logging.info(f"[AssessmentService] Received answers: {answers}")
-        
-        # Get the test info
-        pair = self._get_testname_and_abbreviation(session_data.final_category)
-        test_name = pair.first
-        abbreviation = pair.second
-        logging.info(f"[AssessmentService] Mapped to test: {test_name} (abbreviation: {abbreviation})")
-        
-        logging.info(f"[AssessmentService] Formatted answers for inference: {answers}")
-        
+        test_name = self._get_testname_and_abbreviation(session_data.final_category).first
+
         # Get the score and interpretation
         raw_score, score_interpretation = get_inference(test_name, answers)
-        logging.info(f"[AssessmentService] Calculated raw score: {raw_score}, interpretation: {score_interpretation}")
 
         # Create the assessment report
         session_data.assessment_data = AssessmentReport(
@@ -98,7 +89,7 @@ class AssessmentService:
         session_data.assessment_data.narrative_report = final_report
         session_data.status = "complete"
         
-        logging.info(f"[AssessmentService] Assessment completed successfully")
+        log.info("assessment_scored", session_id=session_data.session_id)
         return session_data
     
 
@@ -108,7 +99,6 @@ class AssessmentService:
             Encrypts sensitive fields within the session data and saves the complete
             assessment history to the database as a JSONB object.
             """
-            logging.info(f"[AssessmentService] Preparing to save encrypted history for user: {username}")
             try:
 
                 # 1. Create a deep copy of the result object to avoid side effects.
@@ -150,11 +140,11 @@ class AssessmentService:
                 self.db.add(new_history_entry)
                 self.db.commit()
                 
-                logging.info(f"Successfully saved encrypted history for user {username}")
+                log.info("assessment_history_saved", session_id=final_assessment_result.session_id)
                 return True
 
-            except Exception as e:
+            except Exception:
                 self.db.rollback()
-                logging.error(f"Failed to save encrypted history for user {username}: {str(e)}")
+                log.error("assessment_history_save_failed", exc_info=True)
                 return False
 

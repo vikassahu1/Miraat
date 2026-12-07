@@ -1,7 +1,7 @@
 from typing import Dict, Tuple, Any, Optional
 from core_logic.Accessories.exception import CustomException
+import logging
 import sys
-from core_logic.Accessories.logger import logging
 
 
 

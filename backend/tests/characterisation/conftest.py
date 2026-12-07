@@ -20,12 +20,14 @@ class FakeReportService:
 
 @pytest.fixture
 def db_session(backend_main):
+    from app.persistence.db import Base
+
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
-    backend_main.Base.metadata.create_all(engine)
+    Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     yield session
     session.close()
@@ -35,22 +37,13 @@ def db_session(backend_main):
 @pytest.fixture
 def client(backend_main, db_session):
     from app.api.v1 import ui
-    from app.services.assessment_service import AssessmentService
+    from app.persistence.db import get_db
 
-    assessment_service = AssessmentService(
-        knowledge_base=backend_main.KNOWLEDGE_BASE,
-        test_data=backend_main.TEST_DATA,
-        abbr_map=backend_main.ABBREVIATION_MAP,
-        report_service=FakeReportService(),
-        db_session=db_session,
-        encryption_service=backend_main.encryption_service_instance,
-    )
     app = backend_main.app
     original_overrides = dict(app.dependency_overrides)
     app.dependency_overrides.update(
         {
-            backend_main.get_db: lambda: db_session,
-            ui.get_assessment_service: lambda: assessment_service,
+            get_db: lambda: db_session,
             ui.get_report_service: FakeReportService,
         }
     )

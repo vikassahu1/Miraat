@@ -1,6 +1,9 @@
 <!-- Chat History Section: Professional message area with avatars -->
 <div class="chat-wrapper">
     <div id="chat-history" class="chat-history custom-scrollbar">
+        {% if error_message %}
+        <div class="p-4 text-red-600" role="alert">{{ error_message }}</div>
+        {% endif %}
         <!-- Loop through existing conversation history -->
         {% for turn in session_data.conversation_history %}
             <div class="message-container">

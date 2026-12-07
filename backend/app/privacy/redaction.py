@@ -1,14 +1,14 @@
 import re
 import spacy
-from core_logic.Accessories.exception import CustomException
-from core_logic.Accessories.logger import logging
+import structlog
+
+log = structlog.get_logger()
 
 # --- Load spaCy model once ---
 try:
     nlp = spacy.load("en_core_web_sm")
-    # print("spaCy model 'en_core_web_sm' loaded successfully for PII redaction.")
 except OSError:
-    print("spaCy model not found. Please run 'poetry run python -m spacy download en_core_web_sm'")
+    log.error("redaction_model_missing", model="en_core_web_sm")
     nlp = None
 
 # --- Regex patterns ---
@@ -174,16 +174,3 @@ def redact_pii(text: str) -> str:
     final_text = re.sub(r'\s+', ' ', final_text).strip()
     return final_text
 
-
-# --- Example usage ---
-if __name__ == "__main__":
-    sample_text = (
-        "Hi my name is Vinay Chopra my number is 8910238908 , I live in mumbai, i am facing depression issues can u help"
-        "Hi my name is Vikas. My number is 8910238908. "
-        "I live in Mumbai. I am facing Depression issues, can you help? and i have a disease called Diabetes."
-        "My email is vikas@example.com and my credit card is 4111-1111-1111-1111. "
-        "I work at Acme Corp in New York. Please keep this information confidential."
-    )
-    redacted = redact_pii(sample_text)
-    print("Original Text:\n", sample_text)
-    print("\nRedacted Text:\n", redacted)
