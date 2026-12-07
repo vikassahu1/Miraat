@@ -5,7 +5,9 @@ import pytest
 
 from core_logic.Assessment.test_inference import get_inference
 
-TEST_DATA_PATH = Path(__file__).resolve().parents[2] / "core_logic" / "Assessment" / "test_data.json"
+TEST_DATA_PATH = (
+    Path(__file__).resolve().parents[2] / "core_logic" / "Assessment" / "test_data.json"
+)
 TEST_DATA = json.loads(TEST_DATA_PATH.read_text())
 
 PHQ9 = "Patient Health Questionnaire (PHQ-9)"

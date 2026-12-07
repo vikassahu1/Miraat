@@ -2,7 +2,7 @@
 name = "miraat-backend"
 version = "0.1.0"
 description = "The backend for the Miraat application."
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "fastapi==0.115.5",
     "uvicorn[standard]==0.32.1",
@@ -10,29 +10,104 @@ dependencies = [
     "SQLAlchemy==2.0.36",
     "psycopg2-binary==2.9.9",
     "passlib[bcrypt]==1.7.4",
+    # passlib 1.7.4 fails with newer bcrypt releases.
+    "bcrypt==4.0.1",
     "python-jose[cryptography]==3.3.0",
     "Jinja2==3.1.4",
     "google-generativeai==0.8.3",
-    "sentence-transformers==3.3.1",
-    "scikit-learn==1.6.0",
-    "torch==2.5.1",
-    "transformers==4.46.3",
     "langchain==0.3.9",
     "python-multipart==0.0.20",
     "email-validator",
     "langchain_google_genai",
     "spacy",
-    "pytest",
     "cryptography",
     "reportlab",
-    "fpdf"
 ]
 
 [project.optional-dependencies]
+bart = [
+    "torch==2.5.1",
+    "transformers==4.46.3",
+]
+
+[dependency-groups]
 dev = [
-    "pytest",
+    # The v2 app still imports transformers, so tests need it.
+    "miraat-backend[bart]",
+    "hypothesis",
     "httpx",
+    "mypy",
+    "pip-audit",
+    "pre-commit",
+    "pytest",
+    "respx",
+    "ruff",
 ]
 
 [tool.setuptools]
 packages = ["core_logic"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/api", "tests/characterisation"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+# v2 code is replaced in later steps, so it is neither linted nor reformatted.
+[tool.ruff.lint.per-file-ignores]
+"./__init__.py" = ["ALL"]
+"./main.py" = ["ALL"]
+"app/__init__.py" = ["ALL"]
+"app/{api,logic,services}/**" = ["ALL"]
+"app/{privacy/redaction.py,safety/checker.py}" = ["ALL"]
+"{core_logic,tests/legacy}/**" = ["ALL"]
+
+[tool.ruff.format]
+exclude = [
+    "./__init__.py",
+    "./main.py",
+    "app/__init__.py",
+    "app/api/**",
+    "app/logic/**",
+    "app/services/**",
+    "app/privacy/redaction.py",
+    "app/safety/checker.py",
+    "core_logic/**",
+    "tests/legacy/**",
+]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["app"]
+explicit_package_bases = true
+warn_unused_configs = false
+
+[[tool.mypy.overrides]]
+module = ["app.domain.*", "app.instruments.*", "app.llm.*", "app.safety.*"]
+check_untyped_defs = true
+disallow_any_generics = true
+disallow_incomplete_defs = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+disallow_untyped_defs = true
+no_implicit_reexport = true
+strict_equality = true
+warn_return_any = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = [
+    "app.api.*",
+    "app.logic.*",
+    "app.services.*",
+    "app.privacy.redaction",
+    "app.safety.checker",
+    "core_logic.*",
+    "main",
+]
+ignore_errors = true
