@@ -11,7 +11,9 @@ VICTIM = "victim_user"
 
 
 def add_history_record(backend_main, db_session, user_name=VICTIM):
-    record = backend_main.TestHistory(
+    from core_logic.Data.database import TestHistory
+
+    record = TestHistory(
         user_name=user_name,
         encrypted_session_data="ciphertext",
         encrypted_final_report="ciphertext",
@@ -35,15 +37,19 @@ def test_v2_allows_reading_another_users_history_without_credentials(
 def test_v2_allows_deleting_another_users_record_without_credentials(
     backend_main, db_session, client
 ):
+    from core_logic.Data.database import TestHistory
+
     record = add_history_record(backend_main, db_session)
 
     response = client.delete(f"/api/v1/history/{record.test_id}", params={"user_name": VICTIM})
 
     assert response.status_code == 200
-    assert db_session.query(backend_main.TestHistory).count() == 0
+    assert db_session.query(TestHistory).count() == 0
 
 
 def test_v2_accepts_forged_session_state_on_submit(backend_main, db_session, client):
+    from core_logic.Data.database import TestHistory
+
     forged_session = {
         "session_id": "forged",
         "status": "assessing",
@@ -57,5 +63,5 @@ def test_v2_accepts_forged_session_state_on_submit(backend_main, db_session, cli
 
     assert response.status_code == 200
     assert FAKE_OPENING in response.text
-    saved = db_session.query(backend_main.TestHistory).filter_by(user_name=VICTIM).count()
+    saved = db_session.query(TestHistory).filter_by(user_name=VICTIM).count()
     assert saved == 1
