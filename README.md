@@ -432,6 +432,12 @@ API Docs: http://localhost:8000/docs
 python -m spacy download en_core_web_sm
 ```
 
+6. **Create or update the database tables** (needed before the first start and after pulling changes)
+```bash
+cd backend
+uv run alembic upgrade head
+```
+
 ---
 
 ## 📖 Usage Guide

@@ -1,0 +1,17 @@
+from alembic import context
+from sqlalchemy import create_engine, pool
+
+from app.persistence.models import Base
+from app.settings import get_settings
+
+
+def run_migrations() -> None:
+    url = get_settings().database_url.get_secret_value()
+    engine = create_engine(url, poolclass=pool.NullPool)
+    with engine.connect() as connection:
+        context.configure(connection=connection, target_metadata=Base.metadata)
+        with context.begin_transaction():
+            context.run_migrations()
+
+
+run_migrations()

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.main import create_app
 from app.persistence.db import get_db
-from app.persistence.models import User
+from app.persistence.models import V2User
 from app.settings import get_settings
 from core_logic.Data.schemas import Token, UserCreate, UserResponse
 
@@ -21,7 +21,7 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 def get_user_by_username(db: Session, username: str):
-    return db.query(User).filter(User.name == username).first()
+    return db.query(V2User).filter(V2User.name == username).first()
 
 
 def verify_password(plain_password, hashed_password):
@@ -29,7 +29,7 @@ def verify_password(plain_password, hashed_password):
 
 
 def create_user(db: Session, user: UserCreate):
-    db_user = User(
+    db_user = V2User(
         name=user.name,
         age=user.age,
         gender=user.gender,

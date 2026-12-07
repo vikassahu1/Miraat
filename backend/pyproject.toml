@@ -24,6 +24,7 @@ dependencies = [
     "reportlab",
     "pydantic-settings>=2.15.0",
     "structlog>=26.1.0",
+    "alembic>=1.20.1",
 ]
 
 [project.optional-dependencies]
@@ -58,6 +59,10 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+# The local alembic/ folder would otherwise make the package look first-party.
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends"]

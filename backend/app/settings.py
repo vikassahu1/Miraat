@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     google_api_key_5: SecretStr | None = None
     secret_key: SecretStr
     encryption_key: SecretStr
+    # Comma-separated, newest first. Replaces encryption_key once v2 storage is gone.
+    encryption_keys: SecretStr | None = None
     base_url: str | None = None
     app_env: str = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -35,6 +37,11 @@ class Settings(BaseSettings):
             self.google_api_key_5,
         )
         return [key.get_secret_value() for key in keys if key and key.get_secret_value()]
+
+    @property
+    def fernet_keys(self) -> list[str]:
+        keys = self.encryption_keys or self.encryption_key
+        return [key.strip() for key in keys.get_secret_value().split(",") if key.strip()]
 
 
 @lru_cache
