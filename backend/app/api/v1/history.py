@@ -1,18 +1,20 @@
 import json
+
+import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 from typing import List
-from core_logic.Accessories.logger import logging
 # Import your services, DB session, and models
 from app.services.security_service import EncryptionService
 from app.services.pdf_report_service import generate_pdf_from_report
 from app.services.report_service import FinalReportService
-from core_logic.Data.database import TestHistory
-from main import get_db # Your function to get a DB session
+from app.persistence.db import get_db
+from app.persistence.models import TestHistory
 from app.services.schemas import SessionData # Your Pydantic model
 
 router = APIRouter()
+log = structlog.get_logger()
 
 # --- Dependency Injection (will be wired in main.py) ---
 def get_encryption_service() -> EncryptionService:
@@ -59,9 +61,6 @@ def download_decrypted_report(
 
     # 1. Decrypt the full session data
     try:
-        logging.info(f"Retrieved encrypted_session_data type: {type(record.encrypted_session_data)}")
-        logging.info(f"Retrieved encrypted_session_data length: {len(record.encrypted_session_data) if hasattr(record.encrypted_session_data, '__len__') else 'unknown'}")
-        logging.info(f"First 50 chars: {str(record.encrypted_session_data)[:50]}")
         
         # Decrypt the entire session data JSON
         decrypted_session_json = encryption_service.decrypt_data(record.encrypted_session_data)
@@ -89,8 +88,8 @@ def download_decrypted_report(
         # 3. Now create the Pydantic object with fully decrypted data
         session_data = SessionData(**session_data_dict)
         
-    except Exception as e:
-        logging.error(f"Decryption failed for test_id {test_id}: {e}")
+    except Exception:
+        log.error("history_decrypt_failed", test_id=test_id, exc_info=True)
         raise HTTPException(status_code=500, detail="Failed to decrypt session data.")
 
     # 2. Regenerate the structured FinalReport object using your existing service
@@ -99,18 +98,15 @@ def download_decrypted_report(
 
     try:
         structured_report = report_service.generate_final_report(session_data)
-        logging.info("Report generated successfully, proceeding to PDF generation...")
-    except Exception as e:
-        logging.error(f"Report generation failed for test_id {test_id}: {e}")
+    except Exception:
+        log.error("history_report_failed", test_id=test_id, exc_info=True)
         raise HTTPException(status_code=500, detail="Failed to generate structured report.")
 
     # 3. Generate the PDF using the new PDF service
     try:
-        logging.info("Starting PDF generation...")
         pdf_bytes = generate_pdf_from_report(session_data, structured_report)
-        logging.info(f"PDF generated successfully. Size: {len(pdf_bytes)} bytes")
-    except Exception as e:
-        logging.error(f"PDF generation failed for test_id {test_id}: {e}", exc_info=True)
+    except Exception:
+        log.error("history_pdf_failed", test_id=test_id, exc_info=True)
         raise HTTPException(status_code=500, detail="Failed to generate PDF.")
 
     # 4. Return the PDF as a downloadable file

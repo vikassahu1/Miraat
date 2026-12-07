@@ -1,7 +1,6 @@
 from core_logic.LLM.llm_endpoint import llm
 from core_logic.Accessories.exception import CustomException
-from core_logic.Accessories.logger import logging
-from core_logic.Accessories.logger import logging
+import structlog
 from langchain_core.prompts import ChatPromptTemplate
 from langchain.output_parsers import PydanticOutputParser
 from app.services.config import BROAD_CATERGORY_THRESHOLD, SUBCATEGORY_THRESHOLD
@@ -13,6 +12,9 @@ import json
 import sys
 
 
+log = structlog.get_logger()
+
+
 class ConversationService:
     def __init__(self, knowledge_base: dict):
         self.knowledge_base = knowledge_base
@@ -21,13 +23,12 @@ class ConversationService:
             self.parser = PydanticOutputParser(pydantic_object=Verdict)
             self.structured_llm_verdict = self.llm_client.with_structured_output(Verdict)
             self.structured_llm_plan = self.llm_client.with_structured_output(QuestionGenerationPlan) 
-            logging.info("ConversationService: Gemini LLM client initialized.")
         except Exception:
             self.llm_client = None
             self.parser = None
             self.structured_llm_verdict = None
             self.structured_llm_plan = None
-            logging.info("ConversationService: Could not initialize Gemini LLM client.")
+            log.error("llm_client_init_failed", exc_info=True)
 
 
     def _make_llm_call(self, system_prompt: str, user_prompt: str) -> str:
@@ -39,8 +40,7 @@ class ConversationService:
             response = self.llm_client.invoke(prompt)
             return response.content if hasattr(response, 'content') else str(response)
         except Exception as e:
-            print(f"LLM call failed: {e}")
-            logging.error(f"Error occurred: {e}")
+            log.error("llm_call_failed", exc_info=True)
             raise CustomException(e, sys)
 
 
@@ -64,7 +64,6 @@ class ConversationService:
         
         try:
             question = self._make_llm_call(system_prompt, user_prompt)
-            logging.info(f"LLM generated probing question: {question}")
             # Basic cleanup of the LLM output
             return question.strip().strip('"') if question and "Error" not in question else fallback_question
         except Exception:
@@ -102,7 +101,7 @@ class ConversationService:
 
     def evaluate_user_answer(self, session_data: dict) -> dict:
         if not self.llm_client or not self.parser:
-            print("ERROR: LLM or Parser not available for evaluation.")
+            log.error("llm_unavailable")
             return {}
 
         # Get the belief and conversation history from the session data 
@@ -149,7 +148,6 @@ class ConversationService:
         chain = prompt | self.llm_client | self.parser
 
         try:
-            print("Invoking LangChain PydanticOutputParser chain...")
             # The parser gets the format instructions and injects them into the prompt
             verdict_object: Verdict = chain.invoke({
                 "definitions": context_definitions,
@@ -158,12 +156,10 @@ class ConversationService:
                 "format_instructions": self.parser.get_format_instructions(),
             })
             
-            print(f"LangChain evaluation successful. Verdict: {verdict_object.model_dump()}")
             return verdict_object.model_dump()
 
-        except Exception as e:
-            # This will catch LangChain's OutputParserException if Gemini still fails
-            print(f"LangChain evaluation with parser failed: {e}")
+        except Exception:
+            log.warning("answer_evaluation_failed", exc_info=True)
             return {}
 
 
@@ -180,7 +176,7 @@ class ConversationService:
 
         # Validate that the returned category is one we are actually considering
         if not supported_category or supported_category not in current_candidates:
-            print(f"Warning: Evaluation returned a category not in the current belief state: {supported_category}")
+            log.warning("evaluation_category_unknown")
             return session_data # Make no changes if the verdict is invalid
 
         new_scores = {}
@@ -203,8 +199,6 @@ class ConversationService:
                 normalized_scores.items(), key=lambda item: item[1], reverse=True
             ))
         
-        reasoning = evaluation.get('reasoning', 'No reasoning provided.')
-        print(f"Belief State Updated. Reason: '{reasoning}'. New Belief: {session_data['belief_state']}")
         
         return session_data
 
@@ -213,7 +207,7 @@ class ConversationService:
         status = session_data.get('status') 
 
         if not candidates:
-            logging.info("No candidates in belief state.")
+            log.warning("belief_state_empty")
             return None
 
         sorted_candidates = list(candidates.items())
@@ -233,7 +227,6 @@ class ConversationService:
         Forces the LLM to first reason about a strategy and then generate a question,
         ensuring the highest possible relevance and accuracy.
         """
-        logging.info(f"1. Session Data for Question Generation: {session_data}")
         
 
         # --- 1. Extract Context ---
@@ -294,231 +287,9 @@ class ConversationService:
                 "definitions": context_definitions
             })
             
-            # --- 4. Log the AI's "Thought Process" ---
-            # Valuable for debugging and demonstrating your system's intelligence.
-            print("--- AI Thought Process ---")
-            print(f"Reasoning: {plan.reasoning}")
-            print(f"Question Generated: {plan.next_question}")
-            print("--------------------------")
 
             return plan.next_question
 
-        except Exception as e:
-            print(f"Chain of Thought question generation failed: {e}")
+        except Exception:
+            log.warning("question_generation_failed", exc_info=True)
             return fallback_question
-
-
-
-
-
-if __name__ == "__main__":
-
-    knowledge_base = {"Mood Disorders": {
-    "description": "Characterized by significant and persistent disturbances in mood and emotional state, ranging from extreme sadness (depression) to extreme elation (mania).",
-    "Subcategories": {
-    "Major_Depressive_Disorder": {
-        "description": "Involves a constant sense of hopelessness and despair, with a loss of interest or pleasure in most activities.",
-        "Tests": ["Patient Health Questionnaire (PHQ-9)"]
-    },
-    "Bipolar_Disorder": {
-        "description": "Involves extreme mood swings that include emotional highs (mania or hypomania) and lows (depression).",
-        "Tests": ["Mood Disorder Questionnaire (MDQ)"]
-    }
-        }
-    },
-    "Anxiety Disorders": {
-        "description": "Characterized by intense, excessive, and persistent worry and fear about everyday situations, often involving repeated episodes of sudden intense anxiety and terror (panic attacks).",
-        "Subcategories": {
-        "Generalized_Anxiety_Disorder": {
-            "description": "Marked by persistent and excessive worry about a number of different things, often anticipating disaster and being overly concerned about money, health, family, or work.",
-            "Tests": ["Generalized Anxiety Disorder 7 (GAD-7)"]
-        },
-        "Social_Anxiety_Disorder": {
-            "description": "Involves a significant amount of fear, anxiety, and avoidance of social situations due to feelings of embarrassment, self-consciousness, and concern about being judged by others.",
-            "Tests": ["Liebowitz Social Anxiety Scale (LSAS)"]
-        }
-        }
-    },
-    "Trauma and Stressor-Related Disorders": {
-        "description": "Involves exposure to a traumatic or stressful event. Symptoms include intrusive memories, avoidance, negative changes in mood and thinking, and altered arousal and reactivity.",
-        "Subcategories": {
-        "Post_Traumatic_Stress_Disorder": {
-            "description": "A disorder that develops in some people who have experienced a shocking, scary, or dangerous event. Symptoms include flashbacks, nightmares, and severe anxiety.",
-            "Tests": ["PTSD Checklist for DSM-5 (PCL-5)"]
-        }
-        }
-    },
-    "Obsessive-Compulsive Disorder (OCD)": {
-        "description": "Characterized by a pattern of unwanted thoughts and fears (obsessions) that lead you to do repetitive behaviors (compulsions).",
-        "Subcategories": {
-        "Obsessive_Compulsive_Disorder": {
-            "description": "Features recurring, unwanted thoughts, ideas, or sensations (obsessions) that make a person feel driven to do something repetitively (compulsions).",
-            "Tests": ["Yale-Brown Obsessive-Compulsive Scale (Y-BOCS)"]
-        }
-        }
-    },
-    "Personality Disorders": {
-        "description": "Involves a rigid and unhealthy pattern of thinking, functioning, and behaving, causing significant problems and limitations in relationships, social activities, work, and school.",
-        "Subcategories": {
-        "Borderline_Personality_Disorder": {
-            "description": "Marked by a pattern of ongoing instability in moods, behavior, self-image, and functioning. This often results in impulsive actions and unstable relationships.",
-            "Tests": ["McLean Screening Instrument for Borderline Personality Disorder (MSI-BPD)"]
-        }
-        }
-    },
-    "Eating Disorders": {
-        "description": "Serious conditions related to persistent eating behaviors that negatively impact health, emotions, and the ability to function in important areas of life.",
-        "Subcategories": {
-        "Eating_Disorders": {
-            "description": "Characterized by severe disturbances in eating behavior and related thoughts and emotions, such as an unhealthy preoccupation with body weight and food.",
-            "Tests": ["Eating Attitudes Test (EAT-26)"]
-        }
-        }
-    },
-    "Substance Use Disorders": {
-        "description": "A disease that affects a person's brain and behavior and leads to an inability to control the use of a legal or illegal drug or medicine.",
-        "Subcategories": {
-        "Alcohol_Use_Disorder": {
-            "description": "A medical condition characterized by an impaired ability to stop or control alcohol use despite adverse social, occupational, or health consequences.",
-            "Tests": ["Alcohol Use Disorders Identification Test (AUDIT)"]
-        },
-        "Drug_Use_Disorders": {
-            "description": "Involves the compulsive seeking and use of drugs despite harmful consequences. It is considered a brain disorder because it involves functional changes to brain circuits involved in reward, stress, and self-control.",
-            "Tests": ["Drug Abuse Screening Test (DAST-10)"]
-        }
-        }
-    },
-    "Psychotic Disorders": {
-        "description": "Severe mental disorders that cause abnormal thinking and perceptions. People with psychoses lose touch with reality. Two of the main symptoms are delusions and hallucinations.",
-        "Subcategories": {
-        "Schizophrenia": {
-            "description": "A serious mental disorder in which people interpret reality abnormally. It may result in hallucinations, delusions, and extremely disordered thinking and behavior that impairs daily functioning.",
-            "Tests": ["Positive and Negative Syndrome Scale (PANSS - Shortened Version)"]
-        }
-        }
-    },
-    "Neurodevelopmental Disorders": {
-        "description": "A group of conditions with onset in the developmental period. They typically manifest early in development, often before the child enters grade school, and are characterized by developmental deficits that produce impairments of personal, social, academic, or occupational functioning.",
-        "Subcategories": {
-        "Autism_Spectrum_Disorder": {
-            "description": "A complex developmental condition involving persistent challenges in social interaction, speech and nonverbal communication, and restricted/repetitive behaviors.",
-            "Tests": ["Autism Spectrum Rating Scales (ASRS - Short Version)"]
-        },
-        "Attention_Deficit_Hyperactivity_Disorder": {
-            "description": "A chronic condition including attention difficulty, hyperactivity, and impulsiveness.",
-            "Tests": ["Vanderbilt ADHD Diagnostic Rating Scale (VADRS)"]
-        }
-        }
-    },
-    "Impulse Control Disorders": {
-        "description": "Conditions in which a person has trouble controlling emotions or behaviors. Often, the behaviors are impulsive and can be harmful to oneself or others.",
-        "Subcategories": {
-        "Intermittent_Explosive_Disorder": {
-            "description": "Involves repeated, sudden episodes of impulsive, aggressive, violent behavior or angry verbal outbursts in which you react grossly out of proportion to the situation.",
-            "Tests": ["Intermittent Explosive Disorder Scale (IEDS)"]
-        }
-        }
-    },
-    "Social and Emotional Well-being": {
-        "description": "Refers to a person's overall psychological state, including their ability to feel, think, and act in ways that create a positive impact on their functioning and quality of life.",
-        "Subcategories": {
-        "General_Emotional_Well_being": {
-            "description": "Encompasses a person's ability to manage feelings, cope with stress, and maintain a positive outlook on life.",
-            "Tests": ["Warwick-Edinburgh Mental Well-being Scale (WEMWBS)"]
-        }
-        }
-    },
-    "Suicidal Tendencies": {
-        "description": "Refers to thoughts, plans, or actions related to intentionally ending one's own life. This is a serious psychiatric emergency.",
-        "Subcategories": {
-        "Suicidal_Tendencies": {
-            "description": "Involves thinking about or planning suicide. It can range from a fleeting thought to a detailed plan.",
-            "Tests": ["Columbia-Suicide Severity Rating Scale (C-SSRS)"]
-        }
-        }
-    }
-    }
-
-    ob = ConversationService(knowledge_base)
-
-    # # print(ob._get_description("Suicidal Tendencies"))
-
-
-
-    dic = {
-    "user_answer": "i am always depressed and anxious around people",
-    "session_data": {
-        "session_id": "8104b085-5ced-4404-a70f-db6e12d7c96d",
-        "status": "priming",
-        "ai_question_to_ask_user": "null",
-        "conversation_history": [
-        {
-            "role": "user",
-            "content": "Hi, I am very depessessed , i feel anxiety in front of people what to do"
-        },
-        {
-            "role": "assistant",
-            "content": "I'm so sorry to hear you're feeling this way. Could you share a bit about how these feelings are affecting your daily life right now?"
-        },
-                {
-            "role": "user",
-            "content": "when i see group of people I start trembling specially girls"
-        },
-        ],
-        "belief_state": {'Anxiety Disorders':0.8, 'Trauma and Stressor-Related Disorders':0.2},
-        "final_category": None,
-        "assessment_data": None
-    }
-    }
-
-
-
-    demo_session  = {
-        "session_id": "8104b085-5ced-4404-a70f-db6e12d7c96d",
-        "status": "priming",
-        "ai_question_to_ask_user": "null",
-        "conversation_history": [
-        {
-            "role": "user",
-            "content": "Hi, I am very depessessed , i feel anxiety in front of people what to do"
-        },
-        {
-            "role": "assistant",
-            "content": "I'm so sorry to hear you're feeling this way. Could you share a bit about how these feelings are affecting your daily life right now?"
-        },
-            {
-            "role": "user",
-            "content": "when i see group of people I start trembling specially girls"
-        }
-        ],
-        "belief_state": {'Anxiety Disorders':0.8, 'Trauma and Stressor-Related Disorders':0.2},
-        "final_category": None,
-        "assessment_data": None
-    }
-
-
-
-
-    print(ob._get_subcategory_description('Generalized_Anxiety_Disorder', 'Anxiety Disorders'))
-
-
-
-
-    # # Example session_data and evaluation for testing update_belief_state
-    # test_session_data = {
-    #     "belief_state": {"Anxiety Disorders": 0.9, "Mood Disorders": 0.1},
-    #     "conversation_history": [],
-    #     "status": "refining_broad",
-    #     "final_category": None,
-    #     "assessment_data": None
-    # }
-    # test_evaluation = {
-    #     "supported_category": "Anxiety Disorders",
-    #     "confidence_score": 0.8,
-    #     "reasoning": "User's answer strongly supports Anxiety Disorders."
-    # }
-
-    # updated = ob.update_belief_state(test_session_data, test_evaluation)
-    # print("Updated session_data:", updated)
-
-

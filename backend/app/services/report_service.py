@@ -1,9 +1,10 @@
-from app.services.schemas import SessionData, FinalReport, ConversationTurn, AssessmentReport
+from app.services.schemas import SessionData, FinalReport
+import structlog
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from core_logic.Accessories.logger import logging
 from core_logic.LLM.llm_endpoint import llm
-import os
+
+log = structlog.get_logger()
 
 
 class FinalReportService:
@@ -11,10 +12,9 @@ class FinalReportService:
         try:
             self.llm = llm
             self.parser = StrOutputParser() 
-            logging.info("FinalReportService: LangChain initialized for report generation.")
-        except Exception as e:
+        except Exception:
             self.llm = None
-            print(f"FATAL: Could not initialize FinalReportService. Error: {e}")
+            log.error("report_llm_init_failed", exc_info=True)
 
     # --- Single, Focused LLM Call ---
     def _generate_section(self, prompt_template: ChatPromptTemplate, context: dict) -> str:
@@ -23,8 +23,8 @@ class FinalReportService:
         try:
             chain = prompt_template | self.llm | self.parser
             return chain.invoke(context)
-        except Exception as e:
-            print(f"Failed to generate report section: {e}")
+        except Exception:
+            log.warning("report_section_failed", exc_info=True)
             return f"Error generating content for this section."
 
     # --- Private Method for Section 1: The Opening ---
@@ -62,27 +62,19 @@ class FinalReportService:
 
     # --- The Main Public Method that Orchestrates the Chain ---
     def generate_final_report(self, session_data: SessionData) -> FinalReport:
-        print("--- Starting Final Report Generation Chain ---")
-        logging.info("Generating final report using LangChain...")
+        log.info("report_generation_started", session_id=session_data.session_id)
         
         # --- 1. Assemble Context (Same as before) ---
         transcript = "\n".join(f"{turn.role}: {turn.content}" for turn in session_data.conversation_history)
         report_data = session_data.assessment_data
 
         # --- 2. Run the Generation Chain, Step-by-Step ---
-        print("Generating Section 1: Opening Summary...")
-        logging.info("Generating opening summary for final report.")
         opening = self._generate_opening(transcript)
         
-        print("Generating Section 2: Assessment Findings...")
-        logging.info("Generating assessment findings for final report.")
         findings = self._generate_findings(report_data.test_name, report_data.final_score, report_data.interpretation)
         
-        print("Generating Section 3: Recommended Steps...")
-        logging.info("Generating recommended steps for final report.")
         steps = self._generate_steps(transcript, report_data.interpretation)
         
-        print("--- Report Generation Complete ---")
         
         # --- 3. Assemble the Final, Simple Report Object ---
         return FinalReport(
@@ -91,38 +83,3 @@ class FinalReportService:
             recommended_steps=steps
             # The disclaimer will use the Pydantic default value
         )
-
-
-
-if __name__ == '__main__':
-    print("--- Running FinalReportService Test ---")
-    dummy_session_data = SessionData(
-        session_id="test-session-123",
-        status="assessing",
-        ai_question_to_ask_user=None,
-        conversation_history=[
-            ConversationTurn(role="user", content="I've been feeling so worried and stressed lately, I can't seem to relax."),
-            ConversationTurn(role="assistant", content="That sounds really difficult. Can you tell me more about how this worry is affecting your daily life?"),
-            ConversationTurn(role="user", content="It's hard to focus at work and I'm not sleeping well."),
-            ConversationTurn(role="assistant", content="Is this a general feeling of worry about many different things, or is it often triggered by specific situations?"),
-            ConversationTurn(role="user", content="It's pretty general, I worry about everything."),
-        ],
-        belief_state={"Generalized_Anxiety_Disorder": 0.98, "Mood Disorders": 0.02},
-        final_category="Generalized_Anxiety_Disorder",
-        assessment_data=AssessmentReport(
-            test_name="Generalized Anxiety Disorder 7 (GAD-7)",
-            answers={"q1": 3, "q2": 3, "q3": 2, "q4": 3, "q5": 2, "q6": 1, "q7": 2},
-            final_score=16.0,
-            interpretation="Moderately Severe Anxiety",
-            narrative_report=None 
-        )
-    )
-    report_service = FinalReportService()
-    if report_service.llm:
-        print("\nGenerating final report...")
-        final_report = report_service.generate_final_report(dummy_session_data)
-        print("\n--- ✅ Final Structured Report ---")
-        print(final_report.model_dump_json(indent=2))
-        print("---------------------------------")
-    else:
-        print("\n--- ❌ LLM Client failed to initialize. Could not run test. ---")

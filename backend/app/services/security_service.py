@@ -1,15 +1,14 @@
-import os
 import base64
 from cryptography.fernet import Fernet, InvalidToken
+
+from app.settings import get_settings
 
 class EncryptionService:
     def __init__(self):
         """
-        Initializes the encryption service by loading the key from environment variables.
+        Initializes the encryption service by loading the key from the settings.
         """
-        raw_key = os.environ.get("ENCRYPTION_KEY")
-        if not raw_key:
-            raise ValueError("ENCRYPTION_KEY not found in environment variables. Cannot start application.")
+        raw_key = get_settings().encryption_key.get_secret_value()
         
         # Clean and validate the key
         key = raw_key.strip().strip('"').strip("'")
@@ -23,7 +22,6 @@ class EncryptionService:
             raise ValueError(f"Invalid ENCRYPTION_KEY: {e}")
         
         self.fernet = Fernet(key)
-        print("EncryptionService initialized successfully.")
 
     def encrypt_data(self, data: str) -> str:
         """
