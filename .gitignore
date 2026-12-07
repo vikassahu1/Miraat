@@ -8,11 +8,13 @@ backend/instance/
 
 # Ignore all virtual environments
 venv/
+.venv/
 
 # Ignore all Python cache folders
 __pycache__/
 
-# Ignore egg-info metadata
+# Ignore build output and egg-info metadata
+build/
 *.egg-info/
 
 # Ignore instance folders
