@@ -1,0 +1,21 @@
+import pytest
+from fastapi.testclient import TestClient
+
+REMOVED_ROUTES = [
+    ("GET", "/assessment"),
+    ("GET", "/chatbot"),
+    ("GET", "/test-history"),
+    ("POST", "/assess_text/"),
+    ("POST", "/chatbot_response"),
+    ("POST", "/get_inference_from_test/"),
+    ("POST", "/get_solution_text/"),
+    ("POST", "/get_test_questions/"),
+    ("POST", "/start_chatbot_session"),
+]
+
+
+@pytest.mark.parametrize(("method", "path"), REMOVED_ROUTES)
+def test_removed_route_is_not_found(backend_main, method, path):
+    response = TestClient(backend_main.app).request(method, path)
+
+    assert response.status_code == 404
