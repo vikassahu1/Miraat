@@ -1,0 +1,55 @@
+# Items from the AHRQ copy. Option labels and bands from Spitzer et al. 2006:
+# https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/410326
+id: gad7
+version: 1.0.0
+name: "Generalized Anxiety Disorder-7 (GAD-7)"
+category: anxiety
+stem: "Over the last 2 weeks, how often have you been bothered by the following problems?"
+items:
+  - id: "1"
+    text: "Feeling nervous, anxious, or on edge"
+    options: &options_1
+      - {label: "Not at all", score: 0}
+      - {label: "Several days", score: 1}
+      - {label: "More than half the days", score: 2}
+      - {label: "Nearly every day", score: 3}
+  - id: "2"
+    text: "Not being able to stop or control worrying"
+    options: *options_1
+  - id: "3"
+    text: "Worrying too much about different things"
+    options: *options_1
+  - id: "4"
+    text: "Trouble relaxing"
+    options: *options_1
+  - id: "5"
+    text: "Being so restless that it's hard to sit still"
+    options: *options_1
+  - id: "6"
+    text: "Becoming easily annoyed or irritable"
+    options: *options_1
+  - id: "7"
+    text: "Feeling afraid as if something awful might happen"
+    options: *options_1
+scoring:
+  type: sum
+bands:
+  - min: 0
+    max: 4
+    label: "minimal"
+    summary: "Your answers fall in the minimal range for anxiety symptoms."
+  - min: 5
+    max: 9
+    label: "mild"
+    summary: "Your answers fall in the mild range for anxiety symptoms."
+  - min: 10
+    max: 14
+    label: "moderate"
+    summary: "Your answers fall in the moderate range for anxiety symptoms."
+  - min: 15
+    max: 21
+    label: "severe"
+    summary: "Your answers fall in the severe range for anxiety symptoms."
+source_url: https://integrationacademy.ahrq.gov/sites/default/files/2020-07/GAD-7.pdf
+accessed: 2026-12-08
+licence_note: "Spitzer et al. 2006. The free-use statement on phqscreeners.com has not been checked."

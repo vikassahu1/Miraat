@@ -1,0 +1,67 @@
+id: phq9
+version: 1.0.0
+name: "Patient Health Questionnaire-9 (PHQ-9)"
+category: depression
+stem: "Over the last 2 weeks, how often have you been bothered by any of the following problems?"
+items:
+  - id: "1"
+    text: "Little interest or pleasure in doing things"
+    options: &options_1
+      - {label: "Not at all", score: 0}
+      - {label: "Several days", score: 1}
+      - {label: "More than half the days", score: 2}
+      - {label: "Nearly every day", score: 3}
+  - id: "2"
+    text: "Feeling down, depressed, or hopeless"
+    options: *options_1
+  - id: "3"
+    text: "Trouble falling or staying asleep, or sleeping too much"
+    options: *options_1
+  - id: "4"
+    text: "Feeling tired or having little energy"
+    options: *options_1
+  - id: "5"
+    text: "Poor appetite or overeating"
+    options: *options_1
+  - id: "6"
+    text: "Feeling bad about yourself—or that you are a failure or have let yourself or your family down"
+    options: *options_1
+  - id: "7"
+    text: "Trouble concentrating on things, such as reading the newspaper or watching television"
+    options: *options_1
+  - id: "8"
+    text: "Moving or speaking so slowly that other people could have noticed? Or the opposite—being so fidgety or restless that you have been moving around a lot more than usual"
+    options: *options_1
+  - id: "9"
+    text: "Thoughts that you would be better off dead or of hurting yourself in some way"
+    options: *options_1
+scoring:
+  type: sum
+bands:
+  - min: 0
+    max: 4
+    label: "minimal"
+    summary: "Your answers fall in the minimal range for depression symptoms."
+  - min: 5
+    max: 9
+    label: "mild"
+    summary: "Your answers fall in the mild range for depression symptoms."
+  - min: 10
+    max: 14
+    label: "moderate"
+    summary: "Your answers fall in the moderate range for depression symptoms."
+  - min: 15
+    max: 19
+    label: "moderately severe"
+    summary: "Your answers fall in the moderately severe range for depression symptoms."
+  - min: 20
+    max: 27
+    label: "severe"
+    summary: "Your answers fall in the severe range for depression symptoms."
+safety_items:
+  - item_id: "9"
+    greater_than: 0
+    flag: self_harm_thoughts
+source_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1495268/
+accessed: 2026-12-08
+licence_note: "Copyright Pfizer Inc. The free-use statement on phqscreeners.com has not been checked."

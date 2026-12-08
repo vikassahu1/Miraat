@@ -25,6 +25,7 @@ dependencies = [
     "pydantic-settings>=2.15.0",
     "structlog>=26.1.0",
     "alembic>=1.20.1",
+    "pyyaml>=6.0.4",
 ]
 
 [project.optional-dependencies]
@@ -96,6 +97,10 @@ files = ["app"]
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 warn_unused_configs = false
+
+[[tool.mypy.overrides]]
+module = ["yaml"]
+ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = ["app.domain.*", "app.instruments.*", "app.llm.*", "app.safety.*"]
