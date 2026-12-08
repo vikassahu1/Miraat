@@ -95,18 +95,21 @@ async def handle_conversation_turn(
                 # Time to show assessment form
                 session_data = respond_result.session_data
                 
-                # Use the injected assessment service instead of calling get_assessment_service()
                 try:
-                    test_data = assessment_service.get_assessment_for_category(session_data.final_category)
-                    
+                    instrument = assessment_service.get_instrument_for_category(session_data.final_category)
+                    if instrument is None:
+                        return templates.TemplateResponse("partials/no_questionnaire.html", {
+                            "request": request,
+                            "crisis": session_data.final_category == "Suicidal_Tendencies"
+                        })
+
                     # Create assessment form HTML - return directly for HTMX target replacement
                     return templates.TemplateResponse("partials/assessment_workspace.html", {
                         "request": request,
                         "session_data": session_data.model_dump(),
-                        "test_data": test_data.model_dump()
+                        "instrument": instrument
                     })
-                    
-                    
+
                 except Exception:
                     message = _internal_error_message("assessment_load_failed")
                     error_html = f'<div class="p-4 text-red-600">{message}</div>'

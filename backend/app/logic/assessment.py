@@ -1,21 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException
-from app.services.schemas import SessionData, AssessmentRequest, AssessmentSubmitRequest,TestData
+from fastapi import HTTPException
+from app.services.schemas import SessionData, AssessmentSubmitRequest
 from app.services.assessment_service import AssessmentService
-
-
-def start_assessment(
-    request: AssessmentRequest,
-    assessment_service: AssessmentService
-)->TestData:
-    """
-    Given a final category from the conversation, this endpoint returns the
-    full test (questions and options) to be rendered by the UI.
-    """
-    test_data = assessment_service.get_assessment_for_category(request.final_category)
-    if not test_data or not test_data.test_data:
-        raise HTTPException(status_code=404, detail=f"No test found for category: {request.final_category}")
-    
-    return test_data
 
 
 def submit_assessment(

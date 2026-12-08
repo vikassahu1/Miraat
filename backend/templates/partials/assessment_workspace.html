@@ -2,8 +2,8 @@
 <div class="assessment-container">
     <!-- Assessment Header: Introduction and instructions -->
     <div class="assessment-header">
-        <h1 class="assessment-title">{{ test_data.test_name }}</h1>
-        <p class="assessment-subtitle">Please respond to each statement based on how you've been feeling recently.</p>
+        <h1 class="assessment-title">{{ instrument.name }}</h1>
+        <p class="assessment-subtitle">{{ instrument.stem }}</p>
         <!-- Instructions box with better visibility -->
         <div class="assessment-instructions">
             <p>Take your time and answer as honestly as possible. Your responses will help provide accurate insights.</p>
@@ -23,28 +23,28 @@
         
         <!-- Questions Container: Organized question cards -->
         <div class="questions-container">
-            {% for question in test_data.test_data %}
+            {% for item in instrument.items %}
             <!-- Individual Question Card -->
             <div class="question-card">
                 <div class="question-header">
                     <!-- Question header with progress indicator -->
                     <h3 class="question-number">
-                        Question {{ loop.index }} of {{ test_data.test_data|length }}
+                        Question {{ loop.index }} of {{ instrument.items|length }}
                     </h3>
                     <!-- Question text with better typography -->
-                    <p class="question-text">{{ question.question_text }}</p>
+                    <p class="question-text">{{ item.text }}</p>
                 </div>
                 
                 <!-- Answer Options: Radio buttons with improved styling -->
                 <div class="options-container">
-                    {% for option in question.options %}
+                    {% for option in item.options %}
                     <label class="option-label">
                         <input type="radio" 
-                               name="answer_{{ question.question_id }}" 
-                               value="{{ option.option_id }}" 
+                               name="answer_{{ item.id }}" 
+                               value="{{ option.score }}" 
                                required 
                                class="option-radio">
-                        <span class="option-text">{{ option.text }}</span>
+                        <span class="option-text">{{ option.label }}</span>
                     </label>
                     {% endfor %}
                 </div>
@@ -56,7 +56,7 @@
         <div class="progress-container">
             <div class="progress-info">
                 <span>Progress</span>
-                <span>{{ test_data.test_data|length }} questions</span>
+                <span>{{ instrument.items|length }} questions</span>
             </div>
             <div class="progress-bar-container">
                 <div class="progress-bar" id="progress-bar"></div>
@@ -93,7 +93,7 @@
     });
 
     function updateProgress() {
-        const totalQuestions = parseInt('{{ test_data.test_data|length }}');
+        const totalQuestions = parseInt('{{ instrument.items|length }}');
         const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
         const progress = (answeredQuestions / totalQuestions) * 100;
         

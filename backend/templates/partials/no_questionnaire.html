@@ -1,0 +1,8 @@
+<div class="p-6" role="{{ 'alert' if crisis else 'status' }}">
+    {% if crisis %}
+    <p style="color: #b91c1c; font-weight: 700;">Please seek immediate help. If you are in danger now, contact your local emergency number.</p>
+    {% else %}
+    <p>Miraat does not have a questionnaire for this area yet. A doctor or mental health professional can help you look into it.</p>
+    {% endif %}
+    <p class="mt-4"><a href="/helplines" style="text-decoration: underline;">See helplines</a></p>
+</div>

@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from app.api.v1 import history, pages, ui
+from app.instruments.registry import load_instruments
 from app.observability.logging import configure_logging
 from app.persistence.db import get_db
 from app.services.assessment_service import AssessmentService
@@ -26,8 +27,7 @@ def _load_assessment_json(file_name: str) -> dict:
 def _wire_services(app: FastAPI) -> None:
     """Builds the shared services and plugs them into the routers' placeholder dependencies."""
     knowledge_base = _load_assessment_json("mapping.json")["Mental_Health_Tests"]
-    abbreviation_map = _load_assessment_json("abbreviation_map.json")
-    test_data = _load_assessment_json("test_data.json")
+    instruments = load_instruments()
 
     conversation_service = ConversationService(knowledge_base=knowledge_base)
     triage_service = TriageService(categories=list(knowledge_base))
@@ -39,9 +39,7 @@ def _wire_services(app: FastAPI) -> None:
         reports: FinalReportService = Depends(ui.get_report_service),
     ) -> AssessmentService:
         return AssessmentService(
-            knowledge_base=knowledge_base,
-            test_data=test_data,
-            abbr_map=abbreviation_map,
+            instruments=instruments,
             report_service=reports,
             db_session=db,
             encryption_service=encryption_service,

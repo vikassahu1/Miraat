@@ -1,7 +1,8 @@
 # app/services/assessment_service.py
-from app.services.schemas import SessionData, Pair, TestData, QuestionData, AssessmentReport
+from app.instruments.registry import Instrument
+from app.instruments.scoring import score
+from app.services.schemas import SessionData, AssessmentReport
 from app.services.report_service import FinalReportService
-from core_logic.Assessment.test_inference import get_inference
 from app.services.security_service import EncryptionService
 from app.persistence.models import TestHistory
 from copy import deepcopy
@@ -11,87 +12,51 @@ import structlog
 
 log = structlog.get_logger()
 
+# Drug_Use_Disorders is left out until the DAST-10 owners give permission to use it.
+INSTRUMENT_BY_SUBCATEGORY = {
+    "Major_Depressive_Disorder": "phq9",
+    "Generalized_Anxiety_Disorder": "gad7",
+    "Post_Traumatic_Stress_Disorder": "pcl5",
+    "Alcohol_Use_Disorder": "audit",
+}
+
 
 class AssessmentService:
-    def __init__(self, knowledge_base: dict, test_data: dict, abbr_map: dict,report_service: FinalReportService,db_session, encryption_service: EncryptionService):
-        self.knowledge_base = knowledge_base
-        self.test_data = test_data
-        self.abbr_map = abbr_map
+    def __init__(self, instruments: dict[str, Instrument], report_service: FinalReportService, db_session, encryption_service: EncryptionService):
+        self.instruments = instruments
         self.report_service = report_service
         self.db = db_session
         self.encryption_service = encryption_service
 
-    def _get_testname_and_abbreviation(self, disorder_name: str) -> Pair:
-        """
-        Given a disorder (subcategory) name, return the test name for it from the knowledge base.
-        """
-        test_name = None 
-        for _ , cat_data in self.knowledge_base.items():
-            subcats = cat_data.get("Subcategories", {})
-            if disorder_name in subcats:
-                tests = subcats[disorder_name].get("Tests", [])
-                if tests:
-                    test_name = tests[0]  # Return the first test name
-        
+    def get_instrument_for_category(self, final_category: str) -> Instrument | None:
+        instrument_id = INSTRUMENT_BY_SUBCATEGORY.get(final_category)
+        return self.instruments[instrument_id] if instrument_id else None
 
-        # Use the test name (not disorder name) to get abbreviation
-        abbreviation = self.abbr_map.get(test_name) if test_name else None
-
-        return Pair(first = test_name,second = abbreviation)
-        
-
-
-
-    def get_assessment_for_category(self, final_category: str) -> TestData:
-        """
-        Looks up the full test (name, questions, scoring options) for a given category.
-        This is called by the /start endpoint.
-        """
-        pair = self._get_testname_and_abbreviation(final_category)
-        test_name = pair.first
-        abbreviation = pair.second
-
-        # Get the raw question list from test_data
-        raw_questions = self.test_data.get(abbreviation, []) if abbreviation else []
-
-        # Convert each dict to a QuestionData object
-        questions = [QuestionData(**q) for q in raw_questions]
-
-
-        return TestData(
-            test_name=test_name if test_name else "Unknown Test",
-            test_data=questions
-        )
-
-
-
-    
-    def score_and_conclude_assessment(self, session_data: SessionData, answers: dict) -> SessionData:
+    def score_and_conclude_assessment(self, session_data: SessionData, answers: dict[str, int]) -> SessionData:
         """
         Score the assessment and generate the final report
         """
-        test_name = self._get_testname_and_abbreviation(session_data.final_category).first
+        instrument = self.get_instrument_for_category(session_data.final_category)
+        if instrument is None:
+            raise ValueError("No questionnaire for this category")
+        result = score(instrument, answers)
 
-        # Get the score and interpretation
-        raw_score, score_interpretation = get_inference(test_name, answers)
-
-        # Create the assessment report
         session_data.assessment_data = AssessmentReport(
-            test_name=test_name if test_name else "Assessment", 
-            answers=answers, 
-            final_score=raw_score, 
-            interpretation=score_interpretation,
+            test_name=instrument.name,
+            answers=answers,
+            final_score=result.total,
+            interpretation=result.band.summary,
+            safety_flags=result.safety_flags,
             narrative_report=None  # Will be filled by report service
         )
-        
+
         # Generate the final report using report service
         final_report = self.report_service.generate_final_report(session_data)
         session_data.assessment_data.narrative_report = final_report
         session_data.status = "complete"
-        
+
         log.info("assessment_scored", session_id=session_data.session_id)
         return session_data
-    
 
 
     def save_assessment_history(self, username: str, final_assessment_result: SessionData) -> bool:

@@ -1,0 +1,85 @@
+id: pcl5
+version: 1.0.0
+name: "PTSD Checklist for DSM-5 (PCL-5)"
+category: trauma
+stem: "Below is a list of problems that people sometimes have in response to a very stressful experience. Keeping your worst event in mind, please read each problem carefully and then select one of the numbers to the right to indicate how much you have been bothered by that problem in the past month. In the past month, how much were you bothered by:"
+items:
+  - id: "1"
+    text: "Repeated, disturbing, and unwanted memories of the stressful experience?"
+    options: &options_1
+      - {label: "Not at all", score: 0}
+      - {label: "A little bit", score: 1}
+      - {label: "Moderately", score: 2}
+      - {label: "Quite a bit", score: 3}
+      - {label: "Extremely", score: 4}
+  - id: "2"
+    text: "Repeated, disturbing dreams of the stressful experience?"
+    options: *options_1
+  - id: "3"
+    text: "Suddenly feeling or acting as if the stressful experience were actually happening again (as if you were actually back there reliving it)?"
+    options: *options_1
+  - id: "4"
+    text: "Feeling very upset when something reminded you of the stressful experience?"
+    options: *options_1
+  - id: "5"
+    text: "Having strong physical reactions when something reminded you of the stressful experience (for example, heart pounding, trouble breathing, sweating)?"
+    options: *options_1
+  - id: "6"
+    text: "Avoiding memories, thoughts, or feelings related to the stressful experience?"
+    options: *options_1
+  - id: "7"
+    text: "Avoiding external reminders of the stressful experience (for example, people, places, conversations, activities, objects, or situations)?"
+    options: *options_1
+  - id: "8"
+    text: "Trouble remembering important parts of the stressful experience?"
+    options: *options_1
+  - id: "9"
+    text: "Having strong negative beliefs about yourself, other people, or the world (for example, having thoughts such as: I am bad, there is something seriously wrong with me, no one can be trusted, the world is completely dangerous)?"
+    options: *options_1
+  - id: "10"
+    text: "Blaming yourself or someone else for the stressful experience or what happened after it?"
+    options: *options_1
+  - id: "11"
+    text: "Having strong negative feelings such as fear, horror, anger, guilt, or shame?"
+    options: *options_1
+  - id: "12"
+    text: "Loss of interest in activities that you used to enjoy?"
+    options: *options_1
+  - id: "13"
+    text: "Feeling distant or cut off from other people?"
+    options: *options_1
+  - id: "14"
+    text: "Trouble experiencing positive feelings (for example, being unable to feel happiness or have loving feelings for people close to you)?"
+    options: *options_1
+  - id: "15"
+    text: "Irritable behavior, angry outbursts, or acting aggressively?"
+    options: *options_1
+  - id: "16"
+    text: "Taking too many risks or doing things that could cause you harm?"
+    options: *options_1
+  - id: "17"
+    text: "Being “superalert” or watchful or on guard?"
+    options: *options_1
+  - id: "18"
+    text: "Feeling jumpy or easily startled?"
+    options: *options_1
+  - id: "19"
+    text: "Having difficulty concentrating?"
+    options: *options_1
+  - id: "20"
+    text: "Trouble falling or staying asleep?"
+    options: *options_1
+scoring:
+  type: sum
+bands:
+  - min: 0
+    max: 32
+    label: "below the commonly used cut-off"
+    summary: "Your total is below the commonly used cut-off for post-traumatic stress symptoms."
+  - min: 33
+    max: 80
+    label: "may warrant further assessment"
+    summary: "Your total may warrant further assessment for post-traumatic stress symptoms."
+source_url: https://www.ptsd.va.gov/professional/assessment/adult-sr/ptsd-checklist.asp
+accessed: 2026-12-08
+licence_note: "Public domain, not copyrighted. Intended for use by qualified health professionals and researchers."

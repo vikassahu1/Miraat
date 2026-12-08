@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Literal, List, Dict, Any, Optional, Union
+from typing import Literal, List, Dict, Optional
 
 
 class ConversationTurn(BaseModel):
@@ -37,11 +37,9 @@ class AssessmentReport(BaseModel):
     final_score: float
     interpretation: str # The clinical severity, e.g., "Moderate anxiety"
     narrative_report: Optional[FinalReport] = None
+    safety_flags: List[str] = []
 
 
-class Pair(BaseModel):
-    first: Any
-    second: Any
 # --- The Main State Object ---
 
 
@@ -112,23 +110,9 @@ class QuestionGenerationPlan(BaseModel):
 
 
 # Assessment Models
-class AssessmentRequest(BaseModel):
-    # The UI only needs to send the final category to start the test
-    final_category: str
-
 class SubmitRequest(BaseModel):
     session_data: SessionData
     answers: Dict[str, int] # e.g. {"gad7_q1": 2, "gad7_q2": 3, ...}
-
-class QuestionData(BaseModel):
-    question_id: Union[int, str]  # Allow both int and string IDs
-    question_text: str
-    options: List[Dict[str, Any]] # e.g., [{"option": "Not at all", "value": 0}, ...]
-
-class TestData(BaseModel):
-    test_name: str
-    test_data: List[QuestionData]
-
 
 # Question id: Answer 
 class AssessmentSubmitRequest(BaseModel):
