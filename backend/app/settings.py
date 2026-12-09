@@ -19,7 +19,6 @@ class Settings(BaseSettings):
     google_api_key_3: SecretStr | None = None
     google_api_key_4: SecretStr | None = None
     google_api_key_5: SecretStr | None = None
-    secret_key: SecretStr
     encryption_key: SecretStr
     # Comma-separated, newest first. Replaces encryption_key once v2 storage is gone.
     encryption_keys: SecretStr | None = None

@@ -347,7 +347,7 @@ backend/
 - **Framework**: FastAPI 0.115.5 (async API framework)
 - **Language**: Python 3.10+
 - **Database**: PostgreSQL 15 with SQLAlchemy ORM
-- **Authentication**: JWT tokens with bcrypt password hashing
+- **Authentication**: server-side sessions with argon2id password hashing
 
 ### **AI/ML**
 - **LLM Orchestration**: LangChain 0.3.9
@@ -402,7 +402,6 @@ DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
 GOOGLE_API_KEY=your_google_gemini_api_key_here
 
 # Security Keys
-SECRET_KEY=your_jwt_secret_key_here
 ENCRYPTION_KEY=your_fernet_encryption_key_here
 
 # Application

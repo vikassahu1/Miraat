@@ -6,7 +6,6 @@ from app.settings import Settings
 REQUIRED = {
     "DATABASE_URL": "sqlite://",
     "GOOGLE_API_KEY": "google-key-value",
-    "SECRET_KEY": "secret-value",
     "ENCRYPTION_KEY": "encryption-value",
 }
 

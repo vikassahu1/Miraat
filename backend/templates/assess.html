@@ -84,18 +84,6 @@
         </div>
 
 
-    <!-- For redirect to the main page  -->
-    <script>
-            window.onload = function() {
-                // Check if the token is present in localStorage
-                const token = localStorage.getItem("authToken");
-                if (!token) {
-                    alert("You need to login to access this page");
-                    window.location.href = '/login';
-                }
-            };
-    </script>
-
     <script>
         // HTMX Event Handlers for Enhanced User Experience
         

@@ -143,7 +143,6 @@ async def handle_conversation_turn(
 async def submit_assessment_endpoint(
     request: Request,
     session_data_json: str = Form(...),
-    username: str = Form(...),
     assessment_service: AssessmentService = Depends(get_assessment_service),
     report_service: FinalReportService = Depends(get_report_service)
 ):
@@ -180,22 +179,11 @@ async def submit_assessment_endpoint(
         )
         
 
-        # Save data to DB
-        try:
-            history_saving_flag = assessment_service.save_assessment_history(
-                username=username,
-                final_assessment_result=assessment_result 
-            )
-        except Exception:
-            log.error("assessment_history_save_failed", exc_info=True)
-            history_saving_flag = False
-        
         # Return results view directly for HTMX target replacement
         return templates.TemplateResponse("partials/results_workspace.html", {
             "request": request,
             "session_data": assessment_result.model_dump(),
-            "final_report": assessment_result.assessment_data.narrative_report.model_dump() if assessment_result.assessment_data and assessment_result.assessment_data.narrative_report else None,
-            "history_saving_flag": history_saving_flag
+            "final_report": assessment_result.assessment_data.narrative_report.model_dump() if assessment_result.assessment_data and assessment_result.assessment_data.narrative_report else None
         })
         
     except Exception:
