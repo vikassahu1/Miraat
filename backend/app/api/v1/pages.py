@@ -27,12 +27,3 @@ async def get_helplines(request: Request):
 async def about(request: Request):
     return templates.TemplateResponse("about.html", {"request": request})
 
-
-@router.get("/login")
-async def login_page(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request})
-
-
-@router.get("/history")
-async def history_page(request: Request):
-    return templates.TemplateResponse("history.html", {"request": request})

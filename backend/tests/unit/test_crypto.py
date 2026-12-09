@@ -55,7 +55,6 @@ def test_keys_fall_back_to_the_v2_variable(encryption_keys, expected):
         _env_file=None,
         database_url="sqlite://",
         google_api_key="unused",
-        secret_key="unused",
         encryption_key="old",
         encryption_keys=encryption_keys,
     )

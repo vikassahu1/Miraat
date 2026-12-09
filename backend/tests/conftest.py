@@ -5,6 +5,8 @@ from unittest import mock
 
 import pytest
 from cryptography.fernet import Fernet
+from sqlalchemy import create_engine, event
+from sqlalchemy.pool import StaticPool
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 # Read before any fixture replaces it.
@@ -23,7 +25,6 @@ def backend_main():
     """Imports main with no real database, keys or BART download."""
     env = {
         "DATABASE_URL": f"sqlite:///{tempfile.mkdtemp()}/test.db",
-        "SECRET_KEY": "test-secret",
         "ENCRYPTION_KEY": Fernet.generate_key().decode(),
         "GOOGLE_API_KEY": "unused",
     }
@@ -36,3 +37,21 @@ def backend_main():
         with mock.patch("transformers.pipeline"):
             import main
         yield main
+
+
+@pytest.fixture
+def sqlite_engine(backend_main):
+    """All tables in memory, with foreign keys enforced so deletes cascade as in Postgres."""
+    from app.persistence.models import Base
+
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+
+    @event.listens_for(engine, "connect")
+    def enforce_foreign_keys(connection, _record):
+        connection.execute("PRAGMA foreign_keys=ON")
+
+    Base.metadata.create_all(engine)
+    yield engine
+    engine.dispose()
