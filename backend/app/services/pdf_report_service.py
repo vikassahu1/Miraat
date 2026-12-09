@@ -8,14 +8,12 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.pdfgen import canvas
 from io import BytesIO
 from datetime import datetime
-from app.services.schemas import SessionData, FinalReport
+from xml.sax.saxutils import escape
+from app.domain.models import ResultView
 
 
-def generate_pdf_from_report(session_data: SessionData, final_report: FinalReport) -> bytes:
-    """
-    Takes the final SessionData and FinalReport and generates a PDF using ReportLab.
-    Returns the PDF content as bytes.
-    """
+def generate_pdf_from_report(result: ResultView) -> bytes:
+    """Builds the PDF for a stored result with ReportLab and returns its bytes."""
     # Create a BytesIO buffer to hold the PDF
     buffer = BytesIO()
     
@@ -108,8 +106,7 @@ def generate_pdf_from_report(session_data: SessionData, final_report: FinalRepor
     elements.append(Spacer(1, 0.1*inch))
     
     # Meta information
-    session_id_short = session_data.session_id[:8] if len(session_data.session_id) > 8 else session_data.session_id
-    meta_text = f"<b>Session ID:</b> {session_id_short} | <b>Date:</b> {datetime.now().strftime('%B %d, %Y')}"
+    meta_text = f"<b>Report ID:</b> {str(result.id)[:8]} | <b>Date:</b> {result.created_at.strftime('%B %d, %Y')}"
     elements.append(Paragraph(meta_text, meta_style))
     
     # Add a horizontal line
@@ -118,25 +115,26 @@ def generate_pdf_from_report(session_data: SessionData, final_report: FinalRepor
     # Section 1: Personal Summary
     elements.append(Paragraph("Personal Summary", heading_style))
     elements.append(Spacer(1, 0.1*inch))
-    elements.append(Paragraph(final_report.opening_summary, body_style))
+    elements.append(Paragraph(escape(result.summary), body_style))
     elements.append(Spacer(1, 0.2*inch))
     
     # Section 2: Assessment Results
+    findings = f"{result.instrument_name}: score {result.score} of {result.max_score} ({result.band})."
     elements.append(Paragraph("Assessment Results", heading_style))
     elements.append(Spacer(1, 0.1*inch))
-    elements.append(Paragraph(final_report.assessment_findings, body_style))
+    elements.append(Paragraph(escape(findings), body_style))
     elements.append(Spacer(1, 0.2*inch))
     
     # Section 3: Recommended Next Steps
     elements.append(Paragraph("Recommended Next Steps", heading_style))
     elements.append(Spacer(1, 0.1*inch))
-    elements.append(Paragraph(final_report.recommended_steps, body_style))
+    elements.append(Paragraph(escape(result.next_steps), body_style))
     elements.append(Spacer(1, 0.2*inch))
     
     # Section 4: Important Disclaimer
     elements.append(Paragraph("Important Disclaimer", heading_style))
     elements.append(Spacer(1, 0.1*inch))
-    elements.append(Paragraph(final_report.disclaimer, disclaimer_style))
+    elements.append(Paragraph(escape(result.disclaimer), disclaimer_style))
     elements.append(Spacer(1, 0.3*inch))
     
     # Footer

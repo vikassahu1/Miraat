@@ -17,6 +17,7 @@ NEW_TABLES = {
     "results",
 }
 V2_TABLES = {"user_info", "test_history"}
+INITIAL_REVISION = "5eec2734ccb3"
 
 
 @pytest.fixture
@@ -50,7 +51,7 @@ def alembic_config():
 
 def test_upgrade_then_downgrade(empty_database, alembic_config):
     command.upgrade(alembic_config, "head")
-    assert NEW_TABLES | V2_TABLES <= set(inspect(empty_database).get_table_names())
+    assert set(inspect(empty_database).get_table_names()) == NEW_TABLES | {"alembic_version"}
     # Fails if the models and the migration have drifted apart.
     command.check(alembic_config)
 
@@ -59,17 +60,26 @@ def test_upgrade_then_downgrade(empty_database, alembic_config):
     assert inspect(empty_database).get_enums() == []
 
 
-def test_upgrade_keeps_existing_v2_rows(empty_database, alembic_config):
-    from app.persistence.models import V2User
-
-    V2User.__table__.create(empty_database)
+def test_initial_migration_keeps_existing_v2_rows(empty_database, alembic_config):
     with empty_database.begin() as connection:
-        connection.execute(V2User.__table__.insert().values(name="existing"))
+        connection.execute(text("CREATE TABLE user_info (name VARCHAR PRIMARY KEY)"))
+        connection.execute(text("INSERT INTO user_info (name) VALUES ('existing')"))
 
-    command.upgrade(alembic_config, "head")
+    command.upgrade(alembic_config, INITIAL_REVISION)
 
     with empty_database.connect() as connection:
         assert connection.scalar(text("SELECT name FROM user_info")) == "existing"
+
+
+def test_v2_tables_are_dropped_and_come_back_on_downgrade(empty_database, alembic_config):
+    command.upgrade(alembic_config, INITIAL_REVISION)
+    assert V2_TABLES <= set(inspect(empty_database).get_table_names())
+
+    command.upgrade(alembic_config, "head")
+    assert not V2_TABLES & set(inspect(empty_database).get_table_names())
+
+    command.downgrade(alembic_config, INITIAL_REVISION)
+    assert V2_TABLES <= set(inspect(empty_database).get_table_names())
 
 
 def test_state_enum_and_cascade(empty_database, alembic_config):
