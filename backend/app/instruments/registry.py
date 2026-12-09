@@ -101,3 +101,9 @@ def load_instruments(directory: Path = DATA_DIR) -> dict[str, Instrument]:
     if not instruments:
         raise ValueError(f"no instruments found in {directory}")
     return instruments
+
+
+def instrument_for_category(
+    instruments: dict[str, Instrument], category: str | None
+) -> Instrument | None:
+    return next((i for i in instruments.values() if i.category == category), None)

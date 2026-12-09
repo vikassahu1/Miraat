@@ -1,7 +1,6 @@
 import os
 import tempfile
 from pathlib import Path
-from unittest import mock
 
 import pytest
 from cryptography.fernet import Fernet
@@ -22,7 +21,7 @@ def postgres_url():
 
 @pytest.fixture(scope="session")
 def backend_main():
-    """Imports main with no real database, keys or BART download."""
+    """Imports main with no real database or keys."""
     env = {
         "DATABASE_URL": f"sqlite:///{tempfile.mkdtemp()}/test.db",
         "ENCRYPTION_KEY": Fernet.generate_key().decode(),
@@ -34,8 +33,8 @@ def backend_main():
         # Templates are resolved relative to the working directory.
         patch.chdir(BACKEND_DIR)
         patch.syspath_prepend(str(BACKEND_DIR))
-        with mock.patch("transformers.pipeline"):
-            import main
+        import main
+
         yield main
 
 

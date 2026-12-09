@@ -422,7 +422,6 @@ docker-compose up --build
 4. **Access the application**
 ```
 Main Application: http://localhost:8000
-Assessment Tool: http://localhost:8000/ui/
 API Docs: http://localhost:8000/docs
 ```
 
@@ -444,25 +443,7 @@ uv run alembic upgrade head
 ### For End Users
 
 #### **1. Start an Assessment**
-1. Navigate to `http://localhost:8000/ui/`
-2. Share your initial concern in the text box
-3. The AI will engage you in a brief conversation (2-5 questions)
-4. Complete the targeted assessment questionnaire
-5. Receive your personalized report
-
-#### **2. View History**
-1. Log in to your account at `/login`
-2. Navigate to `/history`
-3. View all past assessments with encrypted storage
-4. Download PDF reports of previous sessions
-
-#### **3. Use the Support Chatbot**
-1. Go to `/chatbot` for general mental health support
-2. Have open-ended conversations without formal assessment
-
-#### **4. Access Crisis Resources**
-1. Visit `/helplines` for immediate crisis support numbers
-2. Automatic crisis detection redirects high-risk users
+The assessment screen comes with the new frontend. Until then, the JSON API in `http://localhost:8000/docs` runs the whole flow.
 
 ---
 
@@ -472,28 +453,15 @@ uv run alembic upgrade head
 
 ##### **Assessment Flow**
 ```http
-POST /ui/conversation_turn
-Content-Type: application/x-www-form-urlencoded
-
-user_input=I've been feeling anxious lately
-session_data_json=null
-
-Response: HTML partial with AI question
+POST /api/sessions                                  start a session
+POST /api/sessions/{id}/consent                     record consent
+POST /api/sessions/{id}/turns                       describe how you feel
+GET  /api/sessions/{id}/questionnaire               questions for the chosen screener
+PUT  /api/sessions/{id}/questionnaire/items/{item}  save one answer
+POST /api/sessions/{id}/questionnaire/submit        score it
+GET  /api/results/{id}  |  /api/results/{id}/pdf    read or download the result
 ```
-
-##### **Submit Assessment**
-```http
-POST /ui/submit_assessment
-Content-Type: application/x-www-form-urlencoded
-
-session_data_json={...}
-username=john_doe
-answer_q1=2
-answer_q2=3
-...
-
-Response: HTML partial with final report
-```
+The full schema is committed as `backend/openapi.json`.
 
 ##### **Get History**
 ```http

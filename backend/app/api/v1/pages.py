@@ -1,13 +1,10 @@
-import json
-from pathlib import Path
-
 from fastapi import APIRouter, Request
 from fastapi.templating import Jinja2Templates
 
+from app.api.helplines import load_helplines
+
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
-
-HELPLINES_PATH = Path("core_logic") / "Accessories" / "helplines.json"
 
 
 @router.get("/")
@@ -17,7 +14,7 @@ async def home(request: Request):
 
 @router.get("/helplines")
 async def get_helplines(request: Request):
-    helplines = json.loads(HELPLINES_PATH.read_text(encoding="utf-8")).get("helplines", {})
+    helplines = load_helplines()
     return templates.TemplateResponse(
         "helplines.html", {"request": request, "helplines": helplines}
     )

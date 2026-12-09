@@ -16,6 +16,10 @@ REMOVED_ROUTES = [
     ("POST", "/get_solution_text/"),
     ("POST", "/get_test_questions/"),
     ("POST", "/start_chatbot_session"),
+    ("GET", "/ui/"),
+    ("GET", "/ui/initial_chat_view"),
+    ("POST", "/ui/conversation_turn"),
+    ("POST", "/ui/submit_assessment"),
 ]
 
 

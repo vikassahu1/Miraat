@@ -5,7 +5,9 @@ from uuid import UUID
 
 from fastapi import Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session as DbSession
+from sqlalchemy.orm.exc import StaleDataError
 
+from app.instruments.registry import Instrument, load_instruments
 from app.persistence import repositories
 from app.persistence.crypto import Crypto
 from app.persistence.db import get_db
@@ -22,6 +24,11 @@ UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 @lru_cache
 def get_crypto() -> Crypto:
     return Crypto(get_settings().fernet_keys)
+
+
+@lru_cache
+def get_instruments() -> dict[str, Instrument]:
+    return load_instruments()
 
 
 def verify_csrf(request: Request) -> None:
@@ -104,3 +111,29 @@ def require_user(user: User | None = Depends(current_user)) -> User:
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not signed in")
     return user
+
+
+def owned_session(
+    session_id: UUID,
+    caller: Session | None = Depends(existing_session),
+    db: DbSession = Depends(get_db),
+) -> Session:
+    """The caller's own session, or an older one of the account they are signed in to."""
+    if caller is not None:
+        if caller.id == session_id:
+            return caller
+        if caller.user_id is not None:
+            if owned := repositories.get_session(db, session_id, caller.user_id):
+                return owned
+    raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found")
+
+
+def commit(db: DbSession) -> None:
+    """Commits, turning a clash with a parallel request on the same session into a 409."""
+    try:
+        db.commit()
+    except StaleDataError:
+        db.rollback()
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "The session changed in another request. Try again."
+        ) from None

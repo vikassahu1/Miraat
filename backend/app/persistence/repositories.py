@@ -4,9 +4,13 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session as DbSession
 
+from app.domain.models import SessionState
+from app.domain.state_machine import transition
+from app.instruments.registry import Instrument
+from app.instruments.scoring import ScoreResult
 from app.persistence.crypto import Crypto
 from app.persistence.models import (
     Decision,
@@ -131,3 +135,90 @@ def list_sessions_for_user(db: DbSession, user_id: UUID) -> list[Session]:
 def delete_result(db: DbSession, result_id: UUID, user_id: UUID) -> bool:
     deleted = db.execute(delete(Result).where(Result.id == result_id, Result.user_id == user_id))
     return deleted.rowcount > 0
+
+
+def move_session(db: DbSession, session: Session, to_state: SessionState, reason: str) -> None:
+    change = transition(session.state, to_state, reason)
+    session.state = change.target
+    db.add(
+        Decision(
+            session_id=session.id,
+            turn_no=session.turn_count,
+            stage="transition",
+            output_json={
+                "from": change.source.value,
+                "to": change.target.value,
+                "reason": change.reason,
+            },
+            valid=True,
+        )
+    )
+
+
+def save_answer(
+    db: DbSession, session_id: UUID, instrument: Instrument, item_id: str, value: int
+) -> None:
+    answer = db.scalar(
+        select(QuestionnaireResponse).where(
+            QuestionnaireResponse.session_id == session_id,
+            QuestionnaireResponse.instrument_id == instrument.id,
+            QuestionnaireResponse.item_id == item_id,
+        )
+    )
+    if answer is None:
+        db.add(
+            QuestionnaireResponse(
+                session_id=session_id,
+                instrument_id=instrument.id,
+                instrument_version=instrument.version,
+                item_id=item_id,
+                value=value,
+            )
+        )
+    else:
+        answer.value = value
+    db.flush()
+
+
+def get_answers(db: DbSession, session_id: UUID, instrument_id: str) -> dict[str, int]:
+    query = select(QuestionnaireResponse).where(
+        QuestionnaireResponse.session_id == session_id,
+        QuestionnaireResponse.instrument_id == instrument_id,
+    )
+    return {answer.item_id: answer.value for answer in db.scalars(query)}
+
+
+def create_result(
+    db: DbSession,
+    crypto: Crypto,
+    session: Session,
+    instrument: Instrument,
+    scored: ScoreResult,
+) -> Result:
+    result = Result(
+        session_id=session.id,
+        user_id=session.user_id,
+        instrument_id=instrument.id,
+        instrument_version=instrument.version,
+        score=scored.total,
+        band=scored.band.label,
+        safety_flags=scored.safety_flags,
+        report_enc=crypto.encrypt(scored.band.summary),
+    )
+    db.add(result)
+    db.flush()
+    return result
+
+
+def get_session_result(db: DbSession, session_id: UUID) -> Result | None:
+    return db.scalar(select(Result).where(Result.session_id == session_id))
+
+
+def get_result_for_caller(
+    db: DbSession, result_id: UUID, session_id: UUID, user_id: UUID | None
+) -> Result | None:
+    """A result belongs to the session that produced it, or to the account that owns it."""
+    owned = Result.session_id == session_id
+    if user_id is not None:
+        owned = or_(owned, Result.user_id == user_id)
+    return db.scalar(select(Result).where(Result.id == result_id, owned))

@@ -41,6 +41,8 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest
+      - run: uv run python ../scripts/export_openapi.py
+      - run: git diff --exit-code openapi.json
       # Report only while the v2 pins still have known vulnerabilities.
       - run: uv run pip-audit
         continue-on-error: true

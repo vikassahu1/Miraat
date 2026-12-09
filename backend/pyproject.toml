@@ -34,7 +34,6 @@ bart = [
 
 [dependency-groups]
 dev = [
-    # The v2 app still imports transformers, so tests need it.
     "miraat-backend[bart]",
     "hypothesis",
     "httpx",
@@ -50,7 +49,7 @@ dev = [
 packages = ["core_logic"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/unit", "tests/api", "tests/characterisation"]
+testpaths = ["tests/unit", "tests/api"]
 pythonpath = ["."]
 
 [tool.ruff]
