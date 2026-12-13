@@ -1,11 +1,23 @@
 """The shapes the model must answer in."""
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 from app.domain.models import Category
 from app.domain.policy import ProbeDimension
+
+# Schema fields that carry free text. Add any new one here.
+TEXT_FIELDS = frozenset({"quote", "quotes", "evidence_span", "question", "text"})
+
+
+def without_text(value: Any) -> Any:
+    """A model answer with the fields that can repeat user text removed."""
+    if isinstance(value, dict):
+        return {key: without_text(item) for key, item in value.items() if key not in TEXT_FIELDS}
+    if isinstance(value, list):
+        return [without_text(item) for item in value]
+    return value
 
 
 class RiskAssessment(BaseModel):

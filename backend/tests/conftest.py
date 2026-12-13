@@ -1,6 +1,8 @@
+import json
 import os
 import tempfile
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 from cryptography.fernet import Fernet
@@ -26,6 +28,11 @@ def backend_main():
         "DATABASE_URL": f"sqlite:///{tempfile.mkdtemp()}/test.db",
         "ENCRYPTION_KEY": Fernet.generate_key().decode(),
         "GEMINI_API_KEY": "unused",
+        # Empty, so keys in a local .env never send test data anywhere.
+        "LANGFUSE_PUBLIC_KEY": "",
+        "LANGFUSE_SECRET_KEY": "",
+        "SENTRY_DSN": "",
+        "DEMO_MODE": "false",
     }
     with pytest.MonkeyPatch.context() as patch:
         for name, value in env.items():
@@ -54,3 +61,33 @@ def sqlite_engine(backend_main):
     Base.metadata.create_all(engine)
     yield engine
     engine.dispose()
+
+
+@pytest.fixture
+def exported(backend_main, monkeypatch):
+    """Traces go to memory instead of Langfuse. Returns a function that reads them."""
+    from langfuse import Langfuse
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
+    from app.observability import tracing
+
+    exporter = InMemorySpanExporter()
+    tracer = Langfuse(
+        public_key=f"pk-{uuid4().hex}",
+        secret_key="sk",
+        span_exporter=exporter,
+        tracer_provider=TracerProvider(),
+    )
+    monkeypatch.setattr(tracing, "get_tracer", lambda: tracer)
+
+    def read():
+        tracer.flush()
+        spans = exporter.get_finished_spans()
+        everything = json.dumps(
+            [[s.name, dict(s.attributes), [dict(e.attributes) for e in s.events]] for s in spans],
+            default=str,
+        )
+        return spans, everything
+
+    return read

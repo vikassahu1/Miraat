@@ -1064,6 +1064,43 @@
         ]
       }
     },
+    "/api/sessions/{session_id}/events": {
+      "get": {
+        "description": "Open this before sending a turn. The stream closes when the turn is over.",
+        "operationId": "stream_events_api_sessions__session_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream Events",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
     "/api/sessions/{session_id}/questionnaire": {
       "get": {
         "operationId": "get_questionnaire_api_sessions__session_id__questionnaire_get",
