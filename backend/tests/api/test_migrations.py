@@ -30,7 +30,7 @@ def empty_database(postgres_url, monkeypatch):
     url = make_url(postgres_url).set(database=name).render_as_string(hide_password=False)
 
     monkeypatch.setenv("DATABASE_URL", url)
-    monkeypatch.setenv("GOOGLE_API_KEY", "unused")
+    monkeypatch.setenv("GEMINI_API_KEY", "unused")
     monkeypatch.setenv("ENCRYPTION_KEY", Fernet.generate_key().decode())
     from app.settings import get_settings
 

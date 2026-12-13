@@ -1,4 +1,10 @@
 import re
+from collections import deque
+from decimal import Decimal
+
+from pydantic import BaseModel
+
+from app.llm.client import CallStats, LLMError, LLMResult
 
 KEYWORDS: dict[str, tuple[str, ...]] = {
     "depression": ("sad", "depressed", "hopeless", "empty", "worthless", "no interest"),
@@ -27,3 +33,31 @@ class FakeEvidenceExtractor:
             for category, words in KEYWORDS.items()
         }
         return {category: count for category, count in hits.items() if count}
+
+
+class FakeLLMClient:
+    """Answers each call with the next queued object, or raises the next queued error."""
+
+    def __init__(self, *outcomes: BaseModel | LLMError) -> None:
+        self._outcomes = deque(outcomes)
+        self.prompt_ids: list[str] = []
+
+    async def generate_structured[T: BaseModel](
+        self,
+        *,
+        schema: type[T],
+        system: str,
+        user: str,
+        model: str,
+        prompt_id: str,
+        prompt_version: str,
+        timeout_s: float,
+    ) -> LLMResult[T]:
+        self.prompt_ids.append(prompt_id)
+        outcome = self._outcomes.popleft()
+        if isinstance(outcome, LLMError):
+            raise outcome
+        if not isinstance(outcome, schema):
+            raise TypeError(f"queued {type(outcome).__name__}, asked for {schema.__name__}")
+        stats = CallStats(latency_ms=0, tokens_in=0, tokens_out=0, cost_usd=Decimal(0))
+        return LLMResult(parsed=outcome, raw_text=outcome.model_dump_json(), stats=stats)
