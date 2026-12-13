@@ -7,10 +7,8 @@ from sqlalchemy.orm import Session as DbSession
 
 from app.llm.call import ModelCall
 from app.llm.client import LLMError, LLMResult
+from app.llm.schemas import without_text
 from app.persistence.models import Decision, Session
-
-# Schema fields that carry free text. Add any new one here.
-TEXT_FIELDS = frozenset({"quote", "quotes", "evidence_span", "question", "text"})
 
 
 def record_call(
@@ -28,7 +26,7 @@ def record_call(
 ) -> None:
     """The caller commits, as with the repositories."""
     if isinstance(outcome, LLMResult):
-        output = _without_text(outcome.parsed.model_dump(mode="json"))
+        output = without_text(outcome.parsed.model_dump(mode="json"))
     else:
         # The message can quote user text, so only the kind of failure is kept.
         output = {"error": type(outcome).__name__}
@@ -74,11 +72,3 @@ def record_model_call(
         retries=retries,
         fallback_used=fallback_used,
     )
-
-
-def _without_text(value: Any) -> Any:
-    if isinstance(value, dict):
-        return {key: _without_text(item) for key, item in value.items() if key not in TEXT_FIELDS}
-    if isinstance(value, list):
-        return [_without_text(item) for item in value]
-    return value

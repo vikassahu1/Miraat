@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     # No daily limit when unset.
     daily_spend_cap_usd: Decimal | None = Field(default=None, ge=0)
     session_token_cap: int = Field(default=20_000, ge=0)
+    langfuse_public_key: SecretStr | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_host: str | None = None
+    sentry_dsn: SecretStr | None = None
+    # Sends what people wrote to Langfuse, so only for a demo that says so.
+    demo_mode: bool = False
     app_env: str = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 

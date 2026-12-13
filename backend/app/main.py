@@ -3,16 +3,18 @@ from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api import auth, helplines, me, questionnaire, results, sessions
+from app.api import auth, events, helplines, me, questionnaire, results, sessions
 from app.api.errors import hide_errors
 from app.api.limiter import limiter
 from app.api.v1 import pages
 from app.observability.logging import configure_logging
+from app.observability.tracing import init_error_reporting
 from app.settings import get_settings
 
 
 def create_app() -> FastAPI:
     configure_logging(get_settings().log_level)
+    init_error_reporting()
     app = FastAPI(title="Miraat")
     app.middleware("http")(hide_errors)
     app.state.limiter = limiter
@@ -26,6 +28,7 @@ def create_app() -> FastAPI:
         auth.router,
         me.router,
         sessions.router,
+        events.router,
         questionnaire.router,
         results.router,
         helplines.router,

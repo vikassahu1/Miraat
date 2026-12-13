@@ -9,6 +9,7 @@ from app.llm.call import ModelCall, call_model
 from app.llm.client import LLMClient, LLMError, LLMResult
 from app.llm.prompts import load_prompt
 from app.llm.schemas import RiskAssessment
+from app.observability import tracing
 from app.safety.rules import match_rules
 
 # Fixed text, so the crisis reply never depends on a model.
@@ -30,7 +31,9 @@ class GateResult:
 
 
 async def assess(text: str, llm: LLMClient) -> GateResult:
-    rules = match_rules(text)
+    with tracing.span("safety.rules") as span:
+        rules = match_rules(text)
+        span.update(metadata={"level": rules.level, "matched_rule_ids": list(rules.rule_ids)})
     if rules.level != "none":
         return GateResult(Verdict.CRISIS, f"safety rules: {', '.join(rules.rule_ids)}")
 

@@ -1,3 +1,5 @@
+import re
+from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
@@ -9,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 from sqlalchemy.orm.exc import StaleDataError
 
+from app.api import events
 from app.api.deps import (
     SESSION_CHANGED,
     commit,
@@ -33,6 +36,7 @@ from app.domain.evidence import extract, extract_by_keywords
 from app.domain.models import Category, SessionState, TurnInput, TurnOutput
 from app.domain.policy import (
     Continue,
+    Decision,
     OfferTop2,
     OutOfScope,
     ProbeTarget,
@@ -45,6 +49,8 @@ from app.instruments.registry import Instrument
 from app.llm.budget import DeadlineClient, is_over_budget
 from app.llm.client import LLMClient
 from app.llm.recorder import record_model_call
+from app.llm.schemas import TurnEvidence
+from app.observability import tracing
 from app.persistence import repositories
 from app.persistence.crypto import Crypto
 from app.persistence.db import get_db
@@ -70,6 +76,7 @@ CHOICE_LABELS = {
     Category.ALCOHOL: "alcohol use",
     Category.DRUG_USE: "drug use",
 }
+PLACEHOLDER = re.compile(r"\[(?:CREDITCARD|EMAIL|PHONE|PERSON|GPE|ORG|LOC)\]")
 
 
 class TurnView(BaseModel):
@@ -142,11 +149,44 @@ def _ask(
 ) -> str:
     if llm is None:
         return fallback_question(target)
+    events.publish(session.id, "writing")
     recent = repositories.list_turns(db, session.id, session.user_id)[-QUESTION_CONTEXT_TURNS:]
     turns = [(turn.role, crypto.decrypt(turn.content_enc)) for turn in recent]
-    question = from_thread.run(write_question, target, turns, llm)
+    with tracing.span("question", metadata={"probe_dimension": target.dimension}) as span:
+        question = from_thread.run(write_question, target, turns, llm)
+        span.update(metadata={"passed_checks": not question.fallback_used})
     record_model_call(db, session, "question", question.call, fallback_used=question.fallback_used)
     return question.text
+
+
+def _top_three(logodds: dict[str, float]) -> dict[str, float]:
+    ranked = sorted(belief.probabilities(logodds).items(), key=lambda item: -item[1])
+    return {category: round(probability, 3) for category, probability in ranked[:3]}
+
+
+def _update_belief(session: Session, evidence: TurnEvidence) -> None:
+    with tracing.span("belief.update") as span:
+        before = _top_three(session.belief)
+        session.belief = belief.update(session.belief, evidence)
+        after = _top_three(session.belief)
+        delta = {
+            category: round(probability - before.get(category, 0.0), 3)
+            for category, probability in after.items()
+        }
+        span.update(metadata={"top3_before": before, "top3_after": after, "delta": delta})
+
+
+def _decide(session: Session, instruments: dict[str, Instrument]) -> Decision:
+    with tracing.span("policy") as span:
+        decision = decide(
+            session.state,
+            belief.probabilities(session.belief),
+            session.turn_count,
+            session.off_topic_count,
+            _covered(instruments),
+        )
+        span.update(metadata={"decision": type(decision).__name__, **asdict(decision)})
+    return decision
 
 
 def _settle(
@@ -161,6 +201,7 @@ def _settle(
 
     Without a model the reply comes from keywords and templates.
     """
+    events.publish(session.id, "understanding")
     extraction = from_thread.run(extract, text, llm) if llm else extract_by_keywords(text)
     for attempt, call in enumerate(extraction.calls):
         is_last = attempt == len(extraction.calls) - 1
@@ -174,15 +215,8 @@ def _settle(
         )
 
     session.off_topic_count += extraction.evidence.off_topic
-    session.belief = belief.update(session.belief, extraction.evidence)
-    decision = decide(
-        session.state,
-        belief.probabilities(session.belief),
-        session.turn_count,
-        session.off_topic_count,
-        _covered(instruments),
-    )
-    match decision:
+    _update_belief(session, extraction.evidence)
+    match _decide(session, instruments):
         case Screen(category):
             return _start_screening(db, session, category, "category settled")
         case OutOfScope(reason):
@@ -212,11 +246,15 @@ def _take_message(
     message: str,
     degraded: bool,
 ) -> tuple[str, Verdict]:
-    text = redact_pii(message)
+    with tracing.span("redact") as span:
+        text = redact_pii(message)
+        redacted = len(PLACEHOLDER.findall(text)) - len(PLACEHOLDER.findall(message))
+        span.update(output=text, metadata={"entities_redacted_count": max(redacted, 0)})
     repositories.add_turn(db, crypto, session.id, "user", text)
     awaiting_choice = _awaiting_choice(session)
     if not awaiting_choice:
         session.turn_count += 1
+    events.publish(session.id, "safety")
     safety = _check_safety(db, session, llm, text)
     if safety.verdict is Verdict.CRISIS:
         repositories.move_session(db, session, SessionState.CRISIS, safety.reason)
@@ -327,18 +365,29 @@ def add_user_turn(
 ) -> TurnOutput:
     """Sending a key again returns the first reply and changes nothing."""
     session_id = session.id
-    if stored := _stored_reply(db, crypto, session_id, idempotency_key):
-        return stored
-    try:
-        output = _run_turn(db, crypto, session, instruments, llm, body)
-        repositories.save_turn_response(
-            db, session_id, idempotency_key, crypto.encrypt(output.model_dump_json())
-        )
-        db.commit()
-    except (IntegrityError, StaleDataError):
-        db.rollback()
-        # The same request may have been saved while this one was running.
+    with events.reporting_outcome(session_id):
         if stored := _stored_reply(db, crypto, session_id, idempotency_key):
             return stored
-        raise HTTPException(status.HTTP_409_CONFLICT, SESSION_CHANGED) from None
-    return output
+        try:
+            with tracing.turn(
+                session_id,
+                session.user_id,
+                turn_no=session.turn_count + 1,
+                state_before=session.state,
+            ) as trace:
+                output = _run_turn(db, crypto, session, instruments, llm, body)
+                repositories.save_turn_response(
+                    db, session_id, idempotency_key, crypto.encrypt(output.model_dump_json())
+                )
+                db.commit()
+                trace.update(
+                    output=output.assistant_message,
+                    metadata={"state_after": output.state, "degraded": output.degraded},
+                )
+        except (IntegrityError, StaleDataError):
+            db.rollback()
+            # The same request may have been saved while this one was running.
+            if stored := _stored_reply(db, crypto, session_id, idempotency_key):
+                return stored
+            raise HTTPException(status.HTTP_409_CONFLICT, SESSION_CHANGED) from None
+        return output
