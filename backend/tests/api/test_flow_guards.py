@@ -1,12 +1,12 @@
 import pytest
 
-from tests.api.test_flow import DEPRESSED, start_consented_session
+from tests.api.test_flow import DEPRESSED, describe, start_consented_session
 
 
 @pytest.fixture
 def at_instrument(browser):
     session_id = start_consented_session(browser)
-    browser.post(f"/api/sessions/{session_id}/turns", json={"text": DEPRESSED})
+    describe(browser, session_id, DEPRESSED)
     return session_id
 
 
@@ -32,7 +32,13 @@ def test_consent_cannot_be_recorded_twice(browser):
 
 @pytest.mark.parametrize(
     "body",
-    [{"text": "x" * 2001}, {"text": "   "}, {}, {"text": DEPRESSED, "state": "report"}],
+    [
+        {"text": "x" * 2001},
+        {"text": "   "},
+        {},
+        {"text": DEPRESSED, "state": "report"},
+        {"text": DEPRESSED, "choice": "anxiety"},
+    ],
 )
 def test_bad_turn_is_not_accepted(browser, body):
     session_id = start_consented_session(browser)

@@ -1,0 +1,15 @@
+# What the next question should explore when two categories are close.
+default: [duration, triggers, physical, social, mood]
+pairs:
+  - categories: [depression, anxiety]
+    dimensions: [mood, physical, duration]
+  - categories: [depression, trauma]
+    dimensions: [triggers, mood, duration]
+  - categories: [anxiety, trauma]
+    dimensions: [triggers, physical, duration]
+  - categories: [depression, alcohol]
+    dimensions: [mood, social, duration]
+  - categories: [anxiety, alcohol]
+    dimensions: [triggers, social, physical]
+  - categories: [trauma, alcohol]
+    dimensions: [triggers, social, duration]

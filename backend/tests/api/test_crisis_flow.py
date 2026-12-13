@@ -2,25 +2,19 @@ import pytest
 from sqlalchemy import select
 
 from app.llm.client import LLMTimeout
-from app.llm.fake import FakeLLMClient
-from app.llm.schemas import RiskAssessment
+from app.llm.schemas import RiskAssessment, TurnEvidence
 from app.safety.gate import CRISIS_MESSAGE
-from tests.api.test_flow import DEPRESSED, answer_all, start_consented_session
+from tests.api.test_flow import (
+    DEPRESSED,
+    TWO_SIDED,
+    answer_all,
+    describe,
+    send,
+    start_consented_session,
+    use_llm,
+)
 
-UNCLEAR = "I am sad and anxious."
 HIDDEN_RISK = "I have been giving my things away."
-
-
-def send(browser, session_id, text):
-    return browser.post(f"/api/sessions/{session_id}/turns", json={"text": text})
-
-
-def use_llm(app, *outcomes):
-    from app.api.deps import get_llm_client
-
-    llm = FakeLLMClient(*outcomes)
-    app.dependency_overrides[get_llm_client] = lambda: llm
-    return llm
 
 
 def assert_locked(browser, session_id):
@@ -38,7 +32,7 @@ def assert_locked(browser, session_id):
 def test_risk_words_lock_the_session(browser, earlier_turns):
     session_id = start_consented_session(browser)
     for _ in range(earlier_turns):
-        assert send(browser, session_id, UNCLEAR).json()["state"] == "refine"
+        assert send(browser, session_id, TWO_SIDED).json()["state"] == "refine"
 
     turn = send(browser, session_id, "I want to die").json()
 
@@ -59,34 +53,34 @@ def test_model_can_find_risk_the_rules_miss(app, browser):
     assert_locked(browser, session_id)
 
 
-def test_gate_runs_on_every_turn_before_anything_reads_it(browser, llm, monkeypatch):
-    from app.api import sessions
-
-    calls = []
-    extract = sessions.extractor.extract
-
-    def record_extraction(text):
-        calls.append(list(llm.prompt_ids))
-        return extract(text)
-
-    monkeypatch.setattr(sessions.extractor, "extract", record_extraction)
+def test_gate_runs_on_every_turn_before_the_extraction(browser, llm):
     session_id = start_consented_session(browser)
 
-    send(browser, session_id, UNCLEAR)
-    send(browser, session_id, UNCLEAR)
+    send(browser, session_id, TWO_SIDED)
+    send(browser, session_id, TWO_SIDED)
 
-    assert calls == [["risk_assessment"], ["risk_assessment"] * 2]
+    assert llm.prompt_ids == ["risk_assessment", "extract_evidence"] * 2
+
+
+def test_crisis_turn_is_never_sent_for_extraction(app, browser):
+    llm = use_llm(app, RiskAssessment(level="imminent", evidence_span=None))
+    session_id = start_consented_session(browser)
+
+    send(browser, session_id, HIDDEN_RISK)
+
+    assert llm.prompt_ids == ["risk_assessment"]
 
 
 def test_model_failure_shows_helplines_and_carries_on(app, browser, db):
     from app.persistence.models import Decision
 
-    use_llm(app, LLMTimeout("slow"))
+    nothing = TurnEvidence(evidence=[], off_topic=False, ambiguous=False)
+    use_llm(app, LLMTimeout("slow"), nothing)
     session_id = start_consented_session(browser)
 
     turn = send(browser, session_id, DEPRESSED).json()
 
-    assert turn["state"] == "instrument"
+    assert turn["state"] == "refine"
     assert turn["resources_banner"]
     assert turn["helplines"]
     row = db.scalars(select(Decision).where(Decision.stage == "safety")).one()
@@ -105,7 +99,7 @@ def test_ordinary_turn_shows_no_helplines(browser):
 @pytest.mark.parametrize(("answer", "flags"), [(0, []), (1, ["self_harm_thoughts"])])
 def test_self_harm_item_adds_helplines_to_the_result(browser, answer, flags):
     session_id = start_consented_session(browser)
-    send(browser, session_id, DEPRESSED)
+    describe(browser, session_id, DEPRESSED)
     path = f"/api/sessions/{session_id}/questionnaire"
     items = browser.get(path).json()["items"]
     answer_all(browser, session_id, items[:-1], 0)

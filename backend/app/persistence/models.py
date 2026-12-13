@@ -62,6 +62,7 @@ class Session(Base):
     consent_version: Mapped[str | None] = mapped_column(String(32))
     consented_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     turn_count: Mapped[int] = mapped_column(Integer, default=0)
+    off_topic_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     belief: Mapped[dict[str, float]] = mapped_column(JsonColumn, default=dict)
     final_category: Mapped[str | None] = mapped_column(String(32))
     created_at: Mapped[datetime] = _created_at()

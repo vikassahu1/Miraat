@@ -38,6 +38,26 @@
         "title": "AnswerRequest",
         "type": "object"
       },
+      "Category": {
+        "description": "Ties between categories are broken in this order.",
+        "enum": [
+          "depression",
+          "anxiety",
+          "trauma",
+          "alcohol",
+          "drug_use",
+          "bipolar",
+          "social_anxiety",
+          "ocd",
+          "eating",
+          "psychosis",
+          "personality",
+          "neurodevelopmental",
+          "impulse_control"
+        ],
+        "title": "Category",
+        "type": "string"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -376,6 +396,13 @@
       },
       "SessionView": {
         "properties": {
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -418,6 +445,7 @@
           "turns_used",
           "max_turns",
           "turns",
+          "choices",
           "result_id"
         ],
         "title": "SessionView",
@@ -446,17 +474,32 @@
       },
       "TurnInput": {
         "additionalProperties": false,
+        "description": "Either a message, or the pick between the two screenings that were offered.",
         "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Category"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "text": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Text",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
           }
         },
-        "required": [
-          "text"
-        ],
         "title": "TurnInput",
         "type": "object"
       },
@@ -465,6 +508,13 @@
           "assistant_message": {
             "title": "Assistant Message",
             "type": "string"
+          },
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "title": "Choices",
+            "type": "array"
           },
           "helplines": {
             "items": {
@@ -495,7 +545,8 @@
           "turns_used",
           "max_turns",
           "resources_banner",
-          "helplines"
+          "helplines",
+          "choices"
         ],
         "title": "TurnOutput",
         "type": "object"
