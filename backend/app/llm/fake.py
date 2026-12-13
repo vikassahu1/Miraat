@@ -23,7 +23,7 @@ PLACEHOLDER_QUESTIONS = (
 
 
 class FakeEvidenceExtractor:
-    """Stands in for the LLM extractor until phase 2, so the flow can be built without one."""
+    """A keyword stand-in for the model's evidence, for runs without one."""
 
     def extract(self, text: str) -> dict[str, int]:
         """Counts, per category, how many of its keywords appear in the text."""

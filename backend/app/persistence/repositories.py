@@ -88,6 +88,7 @@ def rotate_session(
         consent_version=session.consent_version,
         consented_at=session.consented_at,
         turn_count=session.turn_count,
+        off_topic_count=session.off_topic_count,
         belief=session.belief,
         final_category=session.final_category,
         expires_at=expires_at,

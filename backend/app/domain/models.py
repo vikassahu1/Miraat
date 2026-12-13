@@ -1,9 +1,9 @@
 from datetime import date, datetime
 from enum import StrEnum
-from typing import Literal
+from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.domain.constants import MAX_INPUT_CHARS
 
@@ -19,10 +19,37 @@ class SessionState(StrEnum):
     ABANDONED = "abandoned"
 
 
+class Category(StrEnum):
+    """Ties between categories are broken in this order."""
+
+    DEPRESSION = "depression"
+    ANXIETY = "anxiety"
+    TRAUMA = "trauma"
+    ALCOHOL = "alcohol"
+    DRUG_USE = "drug_use"
+    BIPOLAR = "bipolar"
+    SOCIAL_ANXIETY = "social_anxiety"
+    OCD = "ocd"
+    EATING = "eating"
+    PSYCHOSIS = "psychosis"
+    PERSONALITY = "personality"
+    NEURODEVELOPMENTAL = "neurodevelopmental"
+    IMPULSE_CONTROL = "impulse_control"
+
+
 class TurnInput(BaseModel):
+    """Either a message, or the pick between the two screenings that were offered."""
+
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    text: str = Field(min_length=1, max_length=MAX_INPUT_CHARS)
+    text: str | None = Field(default=None, min_length=1, max_length=MAX_INPUT_CHARS)
+    choice: Category | None = None
+
+    @model_validator(mode="after")
+    def _exactly_one(self) -> Self:
+        if (self.text is None) == (self.choice is None):
+            raise ValueError("send either text or choice")
+        return self
 
 
 class Helpline(BaseModel):
@@ -46,6 +73,8 @@ class TurnOutput(BaseModel):
     # Set when the safety model did not answer, so the helplines should be shown.
     resources_banner: bool
     helplines: list[Helpline]
+    # Filled while the user has to pick one of two screenings.
+    choices: list[Category]
 
 
 class OptionView(BaseModel):

@@ -18,16 +18,15 @@ from app.api.deps import (
     verify_csrf,
 )
 from app.api.helplines import load_helplines
-from app.domain.constants import (
-    CONSENT_VERSION,
-    DELTA,
-    MAX_TURNS,
-    TAU,
-)
-from app.domain.models import SessionState, TurnInput, TurnOutput
-from app.instruments.registry import Instrument, instrument_for_category
+from app.domain import belief
+from app.domain.constants import CONSENT_VERSION, MAX_TURNS
+from app.domain.evidence import extract
+from app.domain.models import Category, SessionState, TurnInput, TurnOutput
+from app.domain.policy import Continue, OfferTop2, OutOfScope, Screen, decide, top_two
+from app.instruments.registry import Instrument
+from app.llm.call import ModelCall
 from app.llm.client import LLMClient
-from app.llm.fake import PLACEHOLDER_QUESTIONS, FakeEvidenceExtractor
+from app.llm.fake import PLACEHOLDER_QUESTIONS
 from app.llm.recorder import record_call
 from app.persistence import repositories
 from app.persistence.crypto import Crypto
@@ -43,8 +42,17 @@ OUT_OF_SCOPE_MESSAGE = (
     "Miraat can't screen for what you describe. A doctor or mental health professional can "
     "help, and our helplines page lists people you can call."
 )
-
-extractor = FakeEvidenceExtractor()
+CHOICE_MESSAGE = (
+    "I could screen for either of two things. Which feels closer to what you are going through: "
+    "{first} or {second}?"
+)
+CHOICE_LABELS = {
+    Category.DEPRESSION: "low mood",
+    Category.ANXIETY: "worry and anxiety",
+    Category.TRAUMA: "the effects of a distressing event",
+    Category.ALCOHOL: "alcohol use",
+    Category.DRUG_USE: "drug use",
+}
 
 
 class TurnView(BaseModel):
@@ -58,10 +66,33 @@ class SessionView(BaseModel):
     turns_used: int
     max_turns: int
     turns: list[TurnView]
+    choices: list[Category]
     result_id: UUID | None
 
 
-def _view(db: DbSession, crypto: Crypto, session: Session) -> SessionView:
+def _covered(instruments: dict[str, Instrument]) -> set[str]:
+    return {instrument.category for instrument in instruments.values()}
+
+
+def _awaiting_choice(session: Session) -> bool:
+    """Refining only goes past the turn limit while two screenings are on offer."""
+    return session.state == SessionState.REFINE and session.turn_count >= MAX_TURNS
+
+
+def _choices(session: Session, instruments: dict[str, Instrument]) -> list[Category]:
+    if not _awaiting_choice(session):
+        return []
+    return list(top_two(belief.probabilities(session.belief), _covered(instruments)))
+
+
+def _choice_message(pair: list[Category]) -> str:
+    first, second = (CHOICE_LABELS[category] for category in pair)
+    return CHOICE_MESSAGE.format(first=first, second=second)
+
+
+def _view(
+    db: DbSession, crypto: Crypto, instruments: dict[str, Instrument], session: Session
+) -> SessionView:
     result = repositories.get_session_result(db, session.id)
     return SessionView(
         id=session.id,
@@ -72,61 +103,129 @@ def _view(db: DbSession, crypto: Crypto, session: Session) -> SessionView:
             TurnView(role=turn.role, content=crypto.decrypt(turn.content_enc))
             for turn in repositories.list_turns(db, session.id, session.user_id)
         ],
+        choices=_choices(session, instruments),
         result_id=result.id if result else None,
     )
 
 
-def _leading_category(belief: dict[str, float], *, turns_are_over: bool) -> str | None:
-    """Placeholder policy: the category with most keyword hits wins once it clearly leads."""
-    ranked = sorted(belief.items(), key=lambda item: item[1], reverse=True)
-    if not ranked:
-        return None
-    total = sum(belief.values())
-    top_share = ranked[0][1] / total
-    second_share = ranked[1][1] / total if len(ranked) > 1 else 0.0
-    if turns_are_over or (top_share >= TAU and top_share - second_share >= DELTA):
-        return ranked[0][0]
-    return None
+def _record(
+    db: DbSession,
+    session: Session,
+    stage: str,
+    call: ModelCall,
+    *,
+    retries: int = 0,
+    fallback_used: bool = False,
+) -> None:
+    record_call(
+        db,
+        session_id=session.id,
+        turn_no=session.turn_count,
+        stage=stage,
+        model=call.model,
+        prompt_version=call.prompt_version,
+        input_hash=call.input_hash,
+        outcome=call.outcome,
+        retries=retries,
+        fallback_used=fallback_used,
+    )
 
 
-def _settle(db: DbSession, session: Session, instruments: dict[str, Instrument], text: str) -> str:
-    """Updates the belief from one redacted turn, moves the session on and returns the reply."""
-    belief = dict(session.belief)
-    for name, hits in extractor.extract(text).items():
-        belief[name] = belief.get(name, 0) + hits
-    session.belief = belief
-
-    turns_are_over = session.turn_count >= MAX_TURNS
-    category = _leading_category(belief, turns_are_over=turns_are_over)
-    if category is None and not turns_are_over:
-        if session.state == SessionState.INTAKE:
-            repositories.move_session(db, session, SessionState.REFINE, "first description")
-        return PLACEHOLDER_QUESTIONS[(session.turn_count - 1) % len(PLACEHOLDER_QUESTIONS)]
-
-    session.final_category = category
-    if instrument_for_category(instruments, category) is None:
-        repositories.move_session(db, session, SessionState.OUT_OF_SCOPE, "no questionnaire")
-        return OUT_OF_SCOPE_MESSAGE
+def _start_refining(db: DbSession, session: Session) -> None:
     if session.state == SessionState.INTAKE:
         repositories.move_session(db, session, SessionState.REFINE, "first description")
-    repositories.move_session(db, session, SessionState.INSTRUMENT, "category settled")
+
+
+def _start_screening(db: DbSession, session: Session, category: Category, reason: str) -> str:
+    session.final_category = category.value
+    _start_refining(db, session)
+    repositories.move_session(db, session, SessionState.INSTRUMENT, reason)
     return INSTRUMENT_MESSAGE
+
+
+def _settle(
+    db: DbSession,
+    session: Session,
+    instruments: dict[str, Instrument],
+    llm: LLMClient,
+    text: str,
+) -> str:
+    """Updates the belief from one redacted turn, moves the session on and returns the reply."""
+    extraction = from_thread.run(extract, text, llm)
+    for attempt, call in enumerate(extraction.calls):
+        is_last = attempt == len(extraction.calls) - 1
+        _record(
+            db,
+            session,
+            "extraction",
+            call,
+            retries=attempt,
+            fallback_used=extraction.fallback_used and is_last,
+        )
+
+    session.off_topic_count += extraction.evidence.off_topic
+    session.belief = belief.update(session.belief, extraction.evidence)
+    decision = decide(
+        session.state,
+        belief.probabilities(session.belief),
+        session.turn_count,
+        session.off_topic_count,
+        _covered(instruments),
+    )
+    match decision:
+        case Screen(category):
+            return _start_screening(db, session, category, "category settled")
+        case OutOfScope(reason):
+            repositories.move_session(db, session, SessionState.OUT_OF_SCOPE, reason)
+            return OUT_OF_SCOPE_MESSAGE
+        case OfferTop2(categories):
+            _start_refining(db, session)
+            return _choice_message(list(categories))
+        case Continue():
+            _start_refining(db, session)
+            return PLACEHOLDER_QUESTIONS[(session.turn_count - 1) % len(PLACEHOLDER_QUESTIONS)]
 
 
 def _check_safety(db: DbSession, session: Session, llm: LLMClient, text: str) -> GateResult:
     safety = from_thread.run(assess, text, llm)
-    if check := safety.model_check:
-        record_call(
-            db,
-            session_id=session.id,
-            turn_no=session.turn_count,
-            stage="safety",
-            model=check.model,
-            prompt_version=check.prompt_version,
-            input_hash=check.input_hash,
-            outcome=check.outcome,
-        )
+    if safety.model_check:
+        _record(db, session, "safety", safety.model_check)
     return safety
+
+
+def _take_message(
+    db: DbSession,
+    crypto: Crypto,
+    session: Session,
+    instruments: dict[str, Instrument],
+    llm: LLMClient,
+    message: str,
+) -> tuple[str, Verdict]:
+    text = redact_pii(message)
+    repositories.add_turn(db, crypto, session.id, "user", text)
+    awaiting_choice = _awaiting_choice(session)
+    if not awaiting_choice:
+        session.turn_count += 1
+    safety = _check_safety(db, session, llm, text)
+    if safety.verdict is Verdict.CRISIS:
+        repositories.move_session(db, session, SessionState.CRISIS, safety.reason)
+        reply = CRISIS_MESSAGE
+    elif awaiting_choice:
+        # The turn limit is used up, so the message is only checked for risk.
+        reply = _choice_message(_choices(session, instruments))
+    else:
+        reply = _settle(db, session, instruments, llm, text)
+    return reply, safety.verdict
+
+
+def _take_choice(
+    db: DbSession, session: Session, instruments: dict[str, Instrument], choice: Category
+) -> str:
+    if not _awaiting_choice(session):
+        raise HTTPException(status.HTTP_409_CONFLICT, "There is no choice to make")
+    if choice not in _choices(session, instruments):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "That was not one of the options")
+    return _start_screening(db, session, choice, "user choice")
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -135,11 +234,12 @@ def create_session(
     session: Session | None = Depends(existing_session),
     db: DbSession = Depends(get_db),
     crypto: Crypto = Depends(get_crypto),
+    instruments: dict[str, Instrument] = Depends(get_instruments),
 ) -> SessionView:
     """Starts a fresh session, unless the caller's current one has not been used yet."""
     if session is None or session.state != SessionState.CONSENT:
         session = start_session(db, response, user_id=session.user_id if session else None)
-    return _view(db, crypto, session)
+    return _view(db, crypto, instruments, session)
 
 
 @router.get("/current")
@@ -147,8 +247,9 @@ def get_current_session(
     session: Session = Depends(current_session),
     db: DbSession = Depends(get_db),
     crypto: Crypto = Depends(get_crypto),
+    instruments: dict[str, Instrument] = Depends(get_instruments),
 ) -> SessionView:
-    return _view(db, crypto, session)
+    return _view(db, crypto, instruments, session)
 
 
 @router.post("/{session_id}/consent")
@@ -156,6 +257,7 @@ def record_consent(
     session: Session = Depends(owned_session),
     db: DbSession = Depends(get_db),
     crypto: Crypto = Depends(get_crypto),
+    instruments: dict[str, Instrument] = Depends(get_instruments),
 ) -> SessionView:
     if session.state != SessionState.CONSENT:
         raise HTTPException(status.HTTP_409_CONFLICT, "Consent was already recorded")
@@ -163,7 +265,7 @@ def record_consent(
     session.consented_at = datetime.now(UTC)
     repositories.move_session(db, session, SessionState.INTAKE, "consent recorded")
     commit(db)
-    return _view(db, crypto, session)
+    return _view(db, crypto, instruments, session)
 
 
 @router.post("/{session_id}/turns")
@@ -177,15 +279,11 @@ def add_user_turn(
 ) -> TurnOutput:
     if session.state not in (SessionState.INTAKE, SessionState.REFINE):
         raise HTTPException(status.HTTP_409_CONFLICT, "This session is not taking messages")
-    text = redact_pii(body.text)
-    repositories.add_turn(db, crypto, session.id, "user", text)
-    session.turn_count += 1
-    safety = _check_safety(db, session, llm, text)
-    if safety.verdict is Verdict.CRISIS:
-        repositories.move_session(db, session, SessionState.CRISIS, safety.reason)
-        reply = CRISIS_MESSAGE
+    if body.text is not None:
+        reply, verdict = _take_message(db, crypto, session, instruments, llm, body.text)
     else:
-        reply = _settle(db, session, instruments, text)
+        assert body.choice is not None
+        reply, verdict = _take_choice(db, session, instruments, body.choice), Verdict.CLEAR
     repositories.add_turn(db, crypto, session.id, "assistant", reply)
     commit(db)
     return TurnOutput(
@@ -193,6 +291,7 @@ def add_user_turn(
         state=session.state,
         turns_used=session.turn_count,
         max_turns=MAX_TURNS,
-        resources_banner=safety.verdict is Verdict.UNKNOWN,
-        helplines=[] if safety.verdict is Verdict.CLEAR else load_helplines(),
+        resources_banner=verdict is Verdict.UNKNOWN,
+        helplines=[] if verdict is Verdict.CLEAR else load_helplines(),
+        choices=_choices(session, instruments),
     )

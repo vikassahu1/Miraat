@@ -2,8 +2,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session as DbSession
 
-from app.llm.fake import FakeLLMClient
-from app.llm.schemas import RiskAssessment
+from app.llm.fake import FakeEvidenceExtractor, FakeLLMClient
+from app.llm.schemas import CategoryEvidence, RiskAssessment, TurnEvidence
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -18,10 +18,33 @@ class Browser(TestClient):
         return super().request(method, url, **kwargs)
 
 
+class KeywordLLM:
+    """Finds no risk, and supports each category whose keywords appear in the message."""
+
+    def __init__(self):
+        self.prompt_ids = []
+
+    async def generate_structured(self, *, schema, user, prompt_id, **request):
+        self.prompt_ids.append(prompt_id)
+        if schema is RiskAssessment:
+            answer = RiskAssessment(level="none", evidence_span=None)
+        else:
+            answer = TurnEvidence(
+                evidence=[
+                    CategoryEvidence(category=category, support=1.0, quote=user)
+                    for category in FakeEvidenceExtractor().extract(user)
+                ],
+                off_topic=False,
+                ambiguous=False,
+            )
+        return await FakeLLMClient(answer).generate_structured(
+            schema=schema, user=user, prompt_id=prompt_id, **request
+        )
+
+
 @pytest.fixture
 def llm():
-    """Finds no risk in any turn, so tests only meet the safety rules."""
-    return FakeLLMClient(*[RiskAssessment(level="none", evidence_span=None)] * 20)
+    return KeywordLLM()
 
 
 @pytest.fixture
