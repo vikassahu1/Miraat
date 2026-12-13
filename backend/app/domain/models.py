@@ -97,6 +97,11 @@ class QuestionnaireView(BaseModel):
     items: list[ItemView]
 
 
+class ReportSection(BaseModel):
+    heading: str
+    body: str
+
+
 class ResultView(BaseModel):
     id: UUID
     instrument_id: str
@@ -104,9 +109,7 @@ class ResultView(BaseModel):
     score: int
     max_score: int
     band: str
-    summary: str
+    sections: list[ReportSection]
     safety_flags: list[str]
     helplines: list[Helpline]
-    next_steps: str
-    disclaimer: str
     created_at: datetime

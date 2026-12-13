@@ -33,9 +33,8 @@ from app.domain.policy import (
 )
 from app.domain.question import write_question
 from app.instruments.registry import Instrument
-from app.llm.call import ModelCall
 from app.llm.client import LLMClient
-from app.llm.recorder import record_call
+from app.llm.recorder import record_model_call
 from app.persistence import repositories
 from app.persistence.crypto import Crypto
 from app.persistence.db import get_db
@@ -116,29 +115,6 @@ def _view(
     )
 
 
-def _record(
-    db: DbSession,
-    session: Session,
-    stage: str,
-    call: ModelCall,
-    *,
-    retries: int = 0,
-    fallback_used: bool = False,
-) -> None:
-    record_call(
-        db,
-        session_id=session.id,
-        turn_no=session.turn_count,
-        stage=stage,
-        model=call.model,
-        prompt_version=call.prompt_version,
-        input_hash=call.input_hash,
-        outcome=call.outcome,
-        retries=retries,
-        fallback_used=fallback_used,
-    )
-
-
 def _start_refining(db: DbSession, session: Session) -> None:
     if session.state == SessionState.INTAKE:
         repositories.move_session(db, session, SessionState.REFINE, "first description")
@@ -157,7 +133,7 @@ def _ask(
     recent = repositories.list_turns(db, session.id, session.user_id)[-QUESTION_CONTEXT_TURNS:]
     turns = [(turn.role, crypto.decrypt(turn.content_enc)) for turn in recent]
     question = from_thread.run(write_question, target, turns, llm)
-    _record(db, session, "question", question.call, fallback_used=question.fallback_used)
+    record_model_call(db, session, "question", question.call, fallback_used=question.fallback_used)
     return question.text
 
 
@@ -173,7 +149,7 @@ def _settle(
     extraction = from_thread.run(extract, text, llm)
     for attempt, call in enumerate(extraction.calls):
         is_last = attempt == len(extraction.calls) - 1
-        _record(
+        record_model_call(
             db,
             session,
             "extraction",
@@ -208,7 +184,7 @@ def _settle(
 def _check_safety(db: DbSession, session: Session, llm: LLMClient, text: str) -> GateResult:
     safety = from_thread.run(assess, text, llm)
     if safety.model_check:
-        _record(db, session, "safety", safety.model_check)
+        record_model_call(db, session, "safety", safety.model_check)
     return safety
 
 

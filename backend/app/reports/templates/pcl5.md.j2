@@ -1,0 +1,13 @@
+{% extends "_base.md.j2" %}
+{% block meaning %}
+{{ {
+    "below the commonly used cut-off": "A lower total does not rule out that a past event is still affecting you.",
+    "may warrant further assessment": "A professional can go through these experiences with you in more detail.",
+}[band.label] }}
+{%- endblock %}
+{% block next_steps %}
+{{ {
+    "below the commonly used cut-off": "If memories of a past event still trouble you, speak to a doctor or mental health professional.",
+    "may warrant further assessment": "Arrange to see a mental health professional who works with stressful experiences, and take this result with you.",
+}[band.label] }}
+{%- endblock %}

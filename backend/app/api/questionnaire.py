@@ -1,16 +1,29 @@
+from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session as DbSession
 
-from app.api.deps import commit, get_crypto, get_instruments, owned_session, verify_csrf
+from app.api.deps import (
+    commit,
+    get_crypto,
+    get_instruments,
+    get_llm_client,
+    owned_session,
+    verify_csrf,
+)
+from app.api.helplines import load_helplines
 from app.api.results import result_view
 from app.domain.models import ItemView, OptionView, QuestionnaireView, ResultView, SessionState
 from app.instruments.registry import Instrument, instrument_for_category
 from app.instruments.scoring import InvalidAnswers, score
+from app.llm.client import LLMClient
+from app.llm.recorder import record_model_call
 from app.persistence import repositories
 from app.persistence.crypto import Crypto
 from app.persistence.db import get_db
 from app.persistence.models import Session
+from app.reports.reflection import write_reflection
+from app.reports.render import render_report
 
 router = APIRouter(
     prefix="/api/sessions/{session_id}/questionnaire",
@@ -76,12 +89,26 @@ def save_answer(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+def _reflect(db: DbSession, crypto: Crypto, session: Session, llm: LLMClient) -> str | None:
+    messages = [
+        crypto.decrypt(turn.content_enc)
+        for turn in repositories.list_turns(db, session.id, session.user_id)
+        if turn.role == "user"
+    ]
+    reflection = from_thread.run(write_reflection, messages, llm)
+    record_model_call(
+        db, session, "reflection", reflection.call, fallback_used=reflection.text is None
+    )
+    return reflection.text
+
+
 @router.post("/submit")
 def submit_questionnaire(
     session: Session = Depends(owned_session),
     db: DbSession = Depends(get_db),
     crypto: Crypto = Depends(get_crypto),
     instruments: dict[str, Instrument] = Depends(get_instruments),
+    llm: LLMClient = Depends(get_llm_client),
 ) -> ResultView:
     instrument = _instrument_in_progress(session, instruments)
     answers = repositories.get_answers(db, session.id, instrument.id)
@@ -89,7 +116,14 @@ def submit_questionnaire(
         scored = score(instrument, answers)
     except InvalidAnswers as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from None
-    result = repositories.create_result(db, crypto, session, instrument, scored)
+    # Someone with a safety flag gets the fixed text only.
+    report = render_report(
+        instrument,
+        scored,
+        helplines=load_helplines() if scored.safety_flags else [],
+        reflection=None if scored.safety_flags else _reflect(db, crypto, session, llm),
+    )
+    result = repositories.create_result(db, crypto, session, instrument, scored, report)
     repositories.move_session(db, session, SessionState.REPORT, "questionnaire scored")
     commit(db)
     return result_view(result, instrument, crypto)

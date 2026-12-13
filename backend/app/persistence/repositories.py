@@ -195,6 +195,7 @@ def create_result(
     session: Session,
     instrument: Instrument,
     scored: ScoreResult,
+    report: str,
 ) -> Result:
     result = Result(
         session_id=session.id,
@@ -204,7 +205,7 @@ def create_result(
         score=scored.total,
         band=scored.band.label,
         safety_flags=scored.safety_flags,
-        report_enc=crypto.encrypt(scored.band.summary),
+        report_enc=crypto.encrypt(report),
     )
     db.add(result)
     db.flush()

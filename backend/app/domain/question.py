@@ -108,8 +108,13 @@ def passes_checks(draft: QuestionDraft, target: ProbeTarget) -> bool:
     return (
         draft.probe_dimension == target.dimension
         and draft.question.count("?") == 1
-        and not any(pattern.search(draft.question) for pattern in BLOCKED)
+        and not has_blocked_words(draft.question)
     )
+
+
+def has_blocked_words(text: str) -> bool:
+    """Diagnostic wording, medication, redaction placeholders and links."""
+    return any(pattern.search(text) for pattern in BLOCKED)
 
 
 def fallback_question(target: ProbeTarget) -> str:

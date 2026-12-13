@@ -1,0 +1,17 @@
+{% extends "_base.md.j2" %}
+{% block meaning %}
+{{ {
+    "minimal": "Few signs of worry or tension showed up in your answers.",
+    "mild": "Some signs of worry or tension showed up, at a lower level.",
+    "moderate": "Several signs of worry or tension showed up, enough to be worth attention.",
+    "severe": "Signs of worry or tension showed up very often across your answers.",
+}[band.label] }}
+{%- endblock %}
+{% block next_steps %}
+{{ {
+    "minimal": "This score does not point to a particular action. If something still bothers you, talk to someone you trust or a professional.",
+    "mild": "Notice how you feel over the next few weeks. If it continues or gets harder, speak to a doctor or mental health professional.",
+    "moderate": "Share this screening result with a doctor or mental health professional.",
+    "severe": "Arrange to see a doctor or mental health professional soon, and take this result with you.",
+}[band.label] }}
+{%- endblock %}

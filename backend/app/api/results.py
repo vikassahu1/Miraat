@@ -11,19 +11,10 @@ from app.persistence import repositories
 from app.persistence.crypto import Crypto
 from app.persistence.db import get_db
 from app.persistence.models import Result, Session
-from app.services.pdf_report_service import generate_pdf_from_report
+from app.reports.pdf import render_pdf
+from app.reports.render import parse_sections
 
 router = APIRouter(prefix="/api/results", tags=["Results"], dependencies=[Depends(verify_csrf)])
-
-NEXT_STEPS = (
-    "A screening score is a starting point, not a diagnosis. Consider sharing this result with a "
-    "doctor or mental health professional, especially if your symptoms affect your daily life. "
-    "If you feel unsafe, contact a helpline right away."
-)
-DISCLAIMER = (
-    "Miraat is a screening tool. It does not diagnose any condition and does not replace "
-    "professional care."
-)
 
 
 def result_view(result: Result, instrument: Instrument, crypto: Crypto) -> ResultView:
@@ -34,11 +25,9 @@ def result_view(result: Result, instrument: Instrument, crypto: Crypto) -> Resul
         score=result.score,
         max_score=instrument.max_score,
         band=result.band,
-        summary=crypto.decrypt(result.report_enc),
+        sections=parse_sections(crypto.decrypt(result.report_enc)),
         safety_flags=result.safety_flags,
         helplines=load_helplines() if result.safety_flags else [],
-        next_steps=NEXT_STEPS,
-        disclaimer=DISCLAIMER,
         created_at=result.created_at,
     )
 
@@ -75,7 +64,7 @@ def get_result_pdf(
     instruments: dict[str, Instrument] = Depends(get_instruments),
 ) -> Response:
     result = _owned_result(result_id, caller, db)
-    pdf = generate_pdf_from_report(result_view(result, instruments[result.instrument_id], crypto))
+    pdf = render_pdf(result_view(result, instruments[result.instrument_id], crypto))
     return Response(
         pdf,
         media_type="application/pdf",
