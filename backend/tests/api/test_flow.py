@@ -120,5 +120,5 @@ def test_unused_session_is_reused(browser):
 def test_helplines_are_public(client):
     helplines = client.get("/api/helplines").json()
 
-    assert "Tele-MANAS" in helplines
-    assert helplines["Tele-MANAS"]["Number"]
+    assert [helpline["name"] for helpline in helplines][:2] == ["Tele-MANAS", "Emergency services"]
+    assert all(helpline["source_url"] and helpline["verified_on"] for helpline in helplines)

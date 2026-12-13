@@ -1,5 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -24,11 +25,27 @@ class TurnInput(BaseModel):
     text: str = Field(min_length=1, max_length=MAX_INPUT_CHARS)
 
 
+class Helpline(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: str
+    region: Literal["india", "international"]
+    description: str
+    number: str | None = None
+    alternative_number: str | None = None
+    website: str | None = None
+    source_url: str = Field(pattern=r"^https://")
+    verified_on: date
+
+
 class TurnOutput(BaseModel):
     assistant_message: str
     state: SessionState
     turns_used: int
     max_turns: int
+    # Set when the safety model did not answer, so the helplines should be shown.
+    resources_banner: bool
+    helplines: list[Helpline]
 
 
 class OptionView(BaseModel):
@@ -60,6 +77,7 @@ class ResultView(BaseModel):
     band: str
     summary: str
     safety_flags: list[str]
+    helplines: list[Helpline]
     next_steps: str
     disclaimer: str
     created_at: datetime

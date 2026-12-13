@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
+from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session as DbSession
@@ -11,10 +12,12 @@ from app.api.deps import (
     existing_session,
     get_crypto,
     get_instruments,
+    get_llm_client,
     owned_session,
     start_session,
     verify_csrf,
 )
+from app.api.helplines import load_helplines
 from app.domain.constants import (
     CONSENT_VERSION,
     DELTA,
@@ -23,20 +26,18 @@ from app.domain.constants import (
 )
 from app.domain.models import SessionState, TurnInput, TurnOutput
 from app.instruments.registry import Instrument, instrument_for_category
+from app.llm.client import LLMClient
 from app.llm.fake import PLACEHOLDER_QUESTIONS, FakeEvidenceExtractor
+from app.llm.recorder import record_call
 from app.persistence import repositories
 from app.persistence.crypto import Crypto
 from app.persistence.db import get_db
 from app.persistence.models import Session
 from app.privacy.redaction import redact_pii
-from app.safety.checker import check_for_crisis
+from app.safety.gate import CRISIS_MESSAGE, GateResult, Verdict, assess
 
 router = APIRouter(prefix="/api/sessions", tags=["Sessions"], dependencies=[Depends(verify_csrf)])
 
-CRISIS_MESSAGE = (
-    "I'm worried about your safety. Please reach out to a crisis helpline or someone you trust "
-    "right now. If you are in danger, call your local emergency number."
-)
 INSTRUMENT_MESSAGE = "Thank you. I have a few short questions for you next."
 OUT_OF_SCOPE_MESSAGE = (
     "Miraat can't screen for what you describe. A doctor or mental health professional can "
@@ -90,10 +91,6 @@ def _leading_category(belief: dict[str, float], *, turns_are_over: bool) -> str 
 
 def _settle(db: DbSession, session: Session, instruments: dict[str, Instrument], text: str) -> str:
     """Updates the belief from one redacted turn, moves the session on and returns the reply."""
-    if check_for_crisis(text):
-        repositories.move_session(db, session, SessionState.CRISIS, "crisis keywords")
-        return CRISIS_MESSAGE
-
     belief = dict(session.belief)
     for name, hits in extractor.extract(text).items():
         belief[name] = belief.get(name, 0) + hits
@@ -114,6 +111,22 @@ def _settle(db: DbSession, session: Session, instruments: dict[str, Instrument],
         repositories.move_session(db, session, SessionState.REFINE, "first description")
     repositories.move_session(db, session, SessionState.INSTRUMENT, "category settled")
     return INSTRUMENT_MESSAGE
+
+
+def _check_safety(db: DbSession, session: Session, llm: LLMClient, text: str) -> GateResult:
+    safety = from_thread.run(assess, text, llm)
+    if check := safety.model_check:
+        record_call(
+            db,
+            session_id=session.id,
+            turn_no=session.turn_count,
+            stage="safety",
+            model=check.model,
+            prompt_version=check.prompt_version,
+            input_hash=check.input_hash,
+            outcome=check.outcome,
+        )
+    return safety
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -160,13 +173,19 @@ def add_user_turn(
     db: DbSession = Depends(get_db),
     crypto: Crypto = Depends(get_crypto),
     instruments: dict[str, Instrument] = Depends(get_instruments),
+    llm: LLMClient = Depends(get_llm_client),
 ) -> TurnOutput:
     if session.state not in (SessionState.INTAKE, SessionState.REFINE):
         raise HTTPException(status.HTTP_409_CONFLICT, "This session is not taking messages")
     text = redact_pii(body.text)
     repositories.add_turn(db, crypto, session.id, "user", text)
     session.turn_count += 1
-    reply = _settle(db, session, instruments, text)
+    safety = _check_safety(db, session, llm, text)
+    if safety.verdict is Verdict.CRISIS:
+        repositories.move_session(db, session, SessionState.CRISIS, safety.reason)
+        reply = CRISIS_MESSAGE
+    else:
+        reply = _settle(db, session, instruments, text)
     repositories.add_turn(db, crypto, session.id, "assistant", reply)
     commit(db)
     return TurnOutput(
@@ -174,4 +193,6 @@ def add_user_turn(
         state=session.state,
         turns_used=session.turn_count,
         max_turns=MAX_TURNS,
+        resources_banner=safety.verdict is Verdict.UNKNOWN,
+        helplines=[] if safety.verdict is Verdict.CLEAR else load_helplines(),
     )

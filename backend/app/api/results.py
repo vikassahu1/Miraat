@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session as DbSession
 
 from app.api.deps import existing_session, get_crypto, get_instruments, verify_csrf
+from app.api.helplines import load_helplines
 from app.domain.models import ResultView
 from app.instruments.registry import Instrument
 from app.persistence import repositories
@@ -35,6 +36,7 @@ def result_view(result: Result, instrument: Instrument, crypto: Crypto) -> Resul
         band=result.band,
         summary=crypto.decrypt(result.report_enc),
         safety_flags=result.safety_flags,
+        helplines=load_helplines() if result.safety_flags else [],
         next_steps=NEXT_STEPS,
         disclaimer=DISCLAIMER,
         created_at=result.created_at,

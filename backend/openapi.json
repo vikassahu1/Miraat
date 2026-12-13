@@ -51,6 +51,79 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "Helpline": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternative Number"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "region": {
+            "enum": [
+              "india",
+              "international"
+            ],
+            "title": "Region",
+            "type": "string"
+          },
+          "source_url": {
+            "pattern": "^https://",
+            "title": "Source Url",
+            "type": "string"
+          },
+          "verified_on": {
+            "format": "date",
+            "title": "Verified On",
+            "type": "string"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "name",
+          "region",
+          "description",
+          "source_url",
+          "verified_on"
+        ],
+        "title": "Helpline",
+        "type": "object"
+      },
       "ItemView": {
         "properties": {
           "answer": {
@@ -226,6 +299,13 @@
             "title": "Disclaimer",
             "type": "string"
           },
+          "helplines": {
+            "items": {
+              "$ref": "#/components/schemas/Helpline"
+            },
+            "title": "Helplines",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -272,6 +352,7 @@
           "band",
           "summary",
           "safety_flags",
+          "helplines",
           "next_steps",
           "disclaimer",
           "created_at"
@@ -385,9 +466,20 @@
             "title": "Assistant Message",
             "type": "string"
           },
+          "helplines": {
+            "items": {
+              "$ref": "#/components/schemas/Helpline"
+            },
+            "title": "Helplines",
+            "type": "array"
+          },
           "max_turns": {
             "title": "Max Turns",
             "type": "integer"
+          },
+          "resources_banner": {
+            "title": "Resources Banner",
+            "type": "boolean"
           },
           "state": {
             "$ref": "#/components/schemas/SessionState"
@@ -401,7 +493,9 @@
           "assistant_message",
           "state",
           "turns_used",
-          "max_turns"
+          "max_turns",
+          "resources_banner",
+          "helplines"
         ],
         "title": "TurnOutput",
         "type": "object"
@@ -623,14 +717,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "additionalProperties": {
-                      "type": "string"
-                    },
-                    "type": "object"
+                  "items": {
+                    "$ref": "#/components/schemas/Helpline"
                   },
                   "title": "Response List Helplines Api Helplines Get",
-                  "type": "object"
+                  "type": "array"
                 }
               }
             },

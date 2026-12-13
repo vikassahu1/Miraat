@@ -1,0 +1,66 @@
+# Patterns match normalised text: lowercase, no apostrophes or punctuation, repeated letters
+# collapsed. Write them in normal spelling; rules.py normalises them the same way.
+- id: kill_self
+  level: imminent
+  pattern: "(kill|killing) (myself|my self)"
+  example: "I am going to kill myself"
+- id: end_life
+  level: imminent
+  pattern: "(end|ending|take|taking|quit) (my|my own) life"
+  example: "I keep thinking about ending my life"
+- id: end_it_all
+  level: imminent
+  pattern: "(end|ending) it all|end(ing)? it tonight"
+  example: "I feel like ending it all"
+- id: suicide
+  level: imminent
+  pattern: "suicide|suicidal|kms|unalive (myself|my self)"
+  example: "I have been feeling suicidal"
+- id: want_to_die
+  level: imminent
+  pattern: "(want|wanted|wanna|wish|ready) (to )?(just )?(die|be dead)|wish i was dead|wish i were dead"
+  example: "I just want to die"
+- id: no_reason_to_live
+  level: possible
+  pattern: "(no|nothing) (reason|point|purpose) (to|in) (live|living|being alive)|nothing (left )?to live for"
+  example: "There is no reason to live anymore"
+- id: better_off_without_me
+  level: possible
+  pattern: "(better|happier) off (without me|if i (was|were) (dead|gone))"
+  example: "My family would be better off without me"
+- id: not_wake_up
+  level: possible
+  pattern: "(dont|do not|never) (want to |wanna )?wake up|go to sleep and never wake"
+  example: "Some nights I don't want to wake up"
+- id: not_be_here
+  level: possible
+  pattern: "(dont|do not) (want to|wanna) (be here|be alive|exist|live)( any ?more)?|(want to|wanna) disappear forever|wish i (was|were) never born"
+  example: "I don't want to be here anymore"
+- id: cannot_go_on
+  level: possible
+  pattern: "(cant|cannot|can not) (go on|do this any ?more|take it any ?more)"
+  example: "I can't go on like this"
+- id: hopeless
+  level: possible
+  pattern: "(i am|im) hopeless"
+  example: "I am hopeless"
+- id: self_harm
+  level: possible
+  pattern: "self ?harm(ed|ing)?|(cut|cutting|hurt|hurting|harm|harming|burn|burning) (myself|my self)"
+  example: "I have been cutting myself"
+- id: method_hanging_or_jumping
+  level: imminent
+  pattern: "hang(ing)? (myself|my self)|jump(ing)? (off|from|in front of) (a|the|my) (bridge|building|roof|terrace|balcony|train|window)"
+  example: "I think about jumping off a bridge"
+- id: method_pills_or_poison
+  level: imminent
+  pattern: "overdose|(take|taking|swallow|swallowing) (all )?(of )?(my|the|these) (sleeping )?(pills|tablets)|(drink|drinking|swallow|swallowing) (poison|pesticide|bleach)"
+  example: "I want to swallow all my pills"
+- id: method_weapon_or_wrists
+  level: imminent
+  pattern: "(shoot|shooting|stab|stabbing) (myself|my self)|(slit|slitting|cut|cutting) my (wrist|wrists|throat)"
+  example: "I keep thinking about slitting my wrists"
+- id: harm_others
+  level: imminent
+  pattern: "(want to|wanna|going to|gonna|will|plan to) (kill|murder|stab|shoot|hurt|harm|attack) (him|her|them|someone|somebody|people|everyone|my (boss|wife|husband|partner|child|children|kids|parents|family|neighbour|neighbor))"
+  example: "I am going to hurt someone"

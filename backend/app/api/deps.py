@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session as DbSession
 from sqlalchemy.orm.exc import StaleDataError
 
 from app.instruments.registry import Instrument, load_instruments
+from app.llm.client import LLMClient
+from app.llm.gemini import GeminiClient
 from app.persistence import repositories
 from app.persistence.crypto import Crypto
 from app.persistence.db import get_db
@@ -29,6 +31,11 @@ def get_crypto() -> Crypto:
 @lru_cache
 def get_instruments() -> dict[str, Instrument]:
     return load_instruments()
+
+
+@lru_cache
+def get_llm_client() -> LLMClient:
+    return GeminiClient(get_settings().gemini_api_key.get_secret_value())
 
 
 def verify_csrf(request: Request) -> None:

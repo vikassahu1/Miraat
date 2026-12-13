@@ -2,6 +2,9 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session as DbSession
 
+from app.llm.fake import FakeLLMClient
+from app.llm.schemas import RiskAssessment
+
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 
@@ -16,7 +19,14 @@ class Browser(TestClient):
 
 
 @pytest.fixture
-def app(backend_main, sqlite_engine):
+def llm():
+    """Finds no risk in any turn, so tests only meet the safety rules."""
+    return FakeLLMClient(*[RiskAssessment(level="none", evidence_span=None)] * 20)
+
+
+@pytest.fixture
+def app(backend_main, sqlite_engine, llm):
+    from app.api.deps import get_llm_client
     from app.api.limiter import limiter
     from app.persistence.db import get_db
 
@@ -27,6 +37,7 @@ def app(backend_main, sqlite_engine):
     app = backend_main.app
     original_overrides = dict(app.dependency_overrides)
     app.dependency_overrides[get_db] = get_test_db
+    app.dependency_overrides[get_llm_client] = lambda: llm
     limiter.reset()
     yield app
     app.dependency_overrides.clear()

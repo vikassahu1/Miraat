@@ -1,0 +1,20 @@
+# India first. Check each number on its source page before changing verified_on.
+- name: Tele-MANAS
+  region: india
+  description: Government of India mental health helpline, toll free.
+  number: "14416"
+  alternative_number: "1800-89-14416"
+  source_url: https://dghs.mohfw.gov.in/national-mental-health-programme.php
+  verified_on: 2026-12-13
+- name: Emergency services
+  region: india
+  description: India's single emergency number, for immediate danger.
+  number: "112"
+  source_url: https://www.mha.gov.in/files/inline-documents/GuidelinesERSS20_03112026.pdf
+  verified_on: 2026-12-13
+- name: Find A Helpline
+  region: international
+  description: Lists helplines by country. Run by ThroughLine, not a government service.
+  website: https://findahelpline.com
+  source_url: https://findahelpline.com/
+  verified_on: 2026-12-13
