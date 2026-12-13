@@ -75,6 +75,8 @@ class TurnOutput(BaseModel):
     helplines: list[Helpline]
     # Filled while the user has to pick one of two screenings.
     choices: list[Category]
+    # Set when the budget is spent and replies come from templates.
+    degraded: bool
 
 
 class OptionView(BaseModel):

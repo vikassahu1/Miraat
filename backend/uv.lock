@@ -1497,6 +1497,7 @@ dependencies = [
     { name = "spacy" },
     { name = "sqlalchemy" },
     { name = "structlog" },
+    { name = "tenacity" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -1538,6 +1539,7 @@ requires-dist = [
     { name = "spacy" },
     { name = "sqlalchemy", specifier = "==2.0.36" },
     { name = "structlog", specifier = ">=26.1.0" },
+    { name = "tenacity", specifier = ">=9.1.4" },
     { name = "torch", marker = "extra == 'bart'", specifier = "==2.5.1" },
     { name = "transformers", marker = "extra == 'bart'", specifier = "==4.46.3" },
     { name = "uvicorn", extras = ["standard"], specifier = "==0.32.1" },

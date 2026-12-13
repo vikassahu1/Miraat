@@ -87,6 +87,19 @@ class Turn(Base):
     created_at: Mapped[datetime] = _created_at()
 
 
+class IdempotencyKey(Base):
+    """The reply to one turn request, so that sending it again does nothing."""
+
+    __tablename__ = "idempotency_keys"
+
+    session_id: Mapped[UUID] = mapped_column(
+        ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True
+    )
+    key: Mapped[UUID] = mapped_column(primary_key=True)
+    response_enc: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = _created_at()
+
+
 class Decision(Base):
     __tablename__ = "decisions"
 

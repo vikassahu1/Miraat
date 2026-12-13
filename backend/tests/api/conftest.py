@@ -1,4 +1,5 @@
 import json
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -19,9 +20,11 @@ WRITTEN_REFLECTION = "You described how things have felt lately."
 
 
 class Browser(TestClient):
-    """Keeps cookies and echoes the CSRF cookie in the header, as the real frontend will."""
+    """Keeps cookies and sends the CSRF and idempotency headers, as the real frontend will."""
 
     def request(self, method, url, **kwargs):
+        if str(url).endswith("/turns"):
+            kwargs["headers"] = {"Idempotency-Key": str(uuid4()), **(kwargs.get("headers") or {})}
         token = self.cookies.get("miraat_csrf")
         if token and method.upper() in UNSAFE_METHODS:
             kwargs["headers"] = {"X-CSRF-Token": token, **(kwargs.get("headers") or {})}

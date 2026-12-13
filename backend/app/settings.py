@@ -1,8 +1,9 @@
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -18,6 +19,9 @@ class Settings(BaseSettings):
     # Comma-separated, newest first. Replaces encryption_key once v2 storage is gone.
     encryption_keys: SecretStr | None = None
     base_url: str | None = None
+    # No daily limit when unset.
+    daily_spend_cap_usd: Decimal | None = Field(default=None, ge=0)
+    session_token_cap: int = Field(default=20_000, ge=0)
     app_env: str = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 

@@ -16,6 +16,7 @@ class CallStats:
     tokens_in: int | None = None
     tokens_out: int | None = None
     cost_usd: Decimal | None = None
+    retries: int = 0
 
 
 @dataclass(frozen=True)

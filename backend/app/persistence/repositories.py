@@ -1,6 +1,7 @@
 """Queries for the v3 tables. Callers own the transaction and commit."""
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
@@ -14,6 +15,7 @@ from app.instruments.scoring import ScoreResult
 from app.persistence.crypto import Crypto
 from app.persistence.models import (
     Decision,
+    IdempotencyKey,
     QuestionnaireResponse,
     Result,
     Session,
@@ -64,6 +66,27 @@ def list_turns(db: DbSession, session_id: UUID, user_id: UUID | None) -> list[Tu
     return list(db.scalars(query))
 
 
+def get_turn_response(db: DbSession, session_id: UUID, key: UUID) -> str | None:
+    """The encrypted reply already given for this key, if any."""
+    stored = db.get(IdempotencyKey, (session_id, key))
+    return stored.response_enc if stored else None
+
+
+def save_turn_response(db: DbSession, session_id: UUID, key: UUID, response_enc: str) -> None:
+    db.add(IdempotencyKey(session_id=session_id, key=key, response_enc=response_enc))
+
+
+def count_session_tokens(db: DbSession, session_id: UUID) -> int:
+    tokens = func.coalesce(Decision.tokens_in, 0) + func.coalesce(Decision.tokens_out, 0)
+    query = select(func.sum(tokens)).where(Decision.session_id == session_id)
+    return db.scalar(query) or 0
+
+
+def sum_spend_since(db: DbSession, since: datetime) -> Decimal:
+    query = select(func.sum(Decision.cost_usd)).where(Decision.created_at >= since)
+    return db.scalar(query) or Decimal(0)
+
+
 def list_results_for_user(db: DbSession, user_id: UUID) -> list[Result]:
     query = select(Result).where(Result.user_id == user_id).order_by(Result.created_at.desc())
     return list(db.scalars(query))
@@ -95,7 +118,7 @@ def rotate_session(
     )
     db.add(rotated)
     db.flush()
-    for child in (Turn, Decision, QuestionnaireResponse):
+    for child in (Turn, Decision, QuestionnaireResponse, IdempotencyKey):
         db.execute(
             update(child).where(child.session_id == session.id).values(session_id=rotated.id)
         )

@@ -15,6 +15,7 @@ NEW_TABLES = {
     "decisions",
     "questionnaire_responses",
     "results",
+    "idempotency_keys",
 }
 V2_TABLES = {"user_info", "test_history"}
 INITIAL_REVISION = "5eec2734ccb3"

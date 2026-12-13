@@ -1,12 +1,16 @@
 from datetime import UTC, datetime
+from typing import Annotated
 from uuid import UUID
 
 from anyio import from_thread
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
+from sqlalchemy.orm.exc import StaleDataError
 
 from app.api.deps import (
+    SESSION_CHANGED,
     commit,
     current_session,
     existing_session,
@@ -19,8 +23,13 @@ from app.api.deps import (
 )
 from app.api.helplines import load_helplines
 from app.domain import belief
-from app.domain.constants import CONSENT_VERSION, MAX_TURNS, QUESTION_CONTEXT_TURNS
-from app.domain.evidence import extract
+from app.domain.constants import (
+    CONSENT_VERSION,
+    MAX_TURNS,
+    QUESTION_CONTEXT_TURNS,
+    TURN_BUDGET_S,
+)
+from app.domain.evidence import extract, extract_by_keywords
 from app.domain.models import Category, SessionState, TurnInput, TurnOutput
 from app.domain.policy import (
     Continue,
@@ -31,8 +40,9 @@ from app.domain.policy import (
     decide,
     top_two,
 )
-from app.domain.question import write_question
+from app.domain.question import fallback_question, write_question
 from app.instruments.registry import Instrument
+from app.llm.budget import DeadlineClient, is_over_budget
 from app.llm.client import LLMClient
 from app.llm.recorder import record_model_call
 from app.persistence import repositories
@@ -128,8 +138,10 @@ def _start_screening(db: DbSession, session: Session, category: Category, reason
 
 
 def _ask(
-    db: DbSession, crypto: Crypto, session: Session, llm: LLMClient, target: ProbeTarget
+    db: DbSession, crypto: Crypto, session: Session, llm: LLMClient | None, target: ProbeTarget
 ) -> str:
+    if llm is None:
+        return fallback_question(target)
     recent = repositories.list_turns(db, session.id, session.user_id)[-QUESTION_CONTEXT_TURNS:]
     turns = [(turn.role, crypto.decrypt(turn.content_enc)) for turn in recent]
     question = from_thread.run(write_question, target, turns, llm)
@@ -142,11 +154,14 @@ def _settle(
     crypto: Crypto,
     session: Session,
     instruments: dict[str, Instrument],
-    llm: LLMClient,
+    llm: LLMClient | None,
     text: str,
 ) -> str:
-    """Updates the belief from one redacted turn, moves the session on and returns the reply."""
-    extraction = from_thread.run(extract, text, llm)
+    """Updates the belief from one redacted turn, moves the session on and returns the reply.
+
+    Without a model the reply comes from keywords and templates.
+    """
+    extraction = from_thread.run(extract, text, llm) if llm else extract_by_keywords(text)
     for attempt, call in enumerate(extraction.calls):
         is_last = attempt == len(extraction.calls) - 1
         record_model_call(
@@ -195,6 +210,7 @@ def _take_message(
     instruments: dict[str, Instrument],
     llm: LLMClient,
     message: str,
+    degraded: bool,
 ) -> tuple[str, Verdict]:
     text = redact_pii(message)
     repositories.add_turn(db, crypto, session.id, "user", text)
@@ -209,7 +225,7 @@ def _take_message(
         # The turn limit is used up, so the message is only checked for risk.
         reply = _choice_message(_choices(session, instruments))
     else:
-        reply = _settle(db, crypto, session, instruments, llm, text)
+        reply = _settle(db, crypto, session, instruments, None if degraded else llm, text)
     return reply, safety.verdict
 
 
@@ -263,24 +279,25 @@ def record_consent(
     return _view(db, crypto, instruments, session)
 
 
-@router.post("/{session_id}/turns")
-def add_user_turn(
+def _run_turn(
+    db: DbSession,
+    crypto: Crypto,
+    session: Session,
+    instruments: dict[str, Instrument],
+    llm: LLMClient,
     body: TurnInput,
-    session: Session = Depends(owned_session),
-    db: DbSession = Depends(get_db),
-    crypto: Crypto = Depends(get_crypto),
-    instruments: dict[str, Instrument] = Depends(get_instruments),
-    llm: LLMClient = Depends(get_llm_client),
 ) -> TurnOutput:
     if session.state not in (SessionState.INTAKE, SessionState.REFINE):
         raise HTTPException(status.HTTP_409_CONFLICT, "This session is not taking messages")
+    degraded = is_over_budget(db, session.id, datetime.now(UTC))
     if body.text is not None:
-        reply, verdict = _take_message(db, crypto, session, instruments, llm, body.text)
+        # The safety check still asks the model when the budget is spent.
+        llm = DeadlineClient(llm, TURN_BUDGET_S)
+        reply, verdict = _take_message(db, crypto, session, instruments, llm, body.text, degraded)
     else:
         assert body.choice is not None
         reply, verdict = _take_choice(db, session, instruments, body.choice), Verdict.CLEAR
     repositories.add_turn(db, crypto, session.id, "assistant", reply)
-    commit(db)
     return TurnOutput(
         assistant_message=reply,
         state=session.state,
@@ -289,4 +306,39 @@ def add_user_turn(
         resources_banner=verdict is Verdict.UNKNOWN,
         helplines=[] if verdict is Verdict.CLEAR else load_helplines(),
         choices=_choices(session, instruments),
+        degraded=degraded,
     )
+
+
+def _stored_reply(db: DbSession, crypto: Crypto, session_id: UUID, key: UUID) -> TurnOutput | None:
+    stored = repositories.get_turn_response(db, session_id, key)
+    return TurnOutput.model_validate_json(crypto.decrypt(stored)) if stored else None
+
+
+@router.post("/{session_id}/turns")
+def add_user_turn(
+    body: TurnInput,
+    idempotency_key: Annotated[UUID, Header()],
+    session: Session = Depends(owned_session),
+    db: DbSession = Depends(get_db),
+    crypto: Crypto = Depends(get_crypto),
+    instruments: dict[str, Instrument] = Depends(get_instruments),
+    llm: LLMClient = Depends(get_llm_client),
+) -> TurnOutput:
+    """Sending a key again returns the first reply and changes nothing."""
+    session_id = session.id
+    if stored := _stored_reply(db, crypto, session_id, idempotency_key):
+        return stored
+    try:
+        output = _run_turn(db, crypto, session, instruments, llm, body)
+        repositories.save_turn_response(
+            db, session_id, idempotency_key, crypto.encrypt(output.model_dump_json())
+        )
+        db.commit()
+    except (IntegrityError, StaleDataError):
+        db.rollback()
+        # The same request may have been saved while this one was running.
+        if stored := _stored_reply(db, crypto, session_id, idempotency_key):
+            return stored
+        raise HTTPException(status.HTTP_409_CONFLICT, SESSION_CHANGED) from None
+    return output
