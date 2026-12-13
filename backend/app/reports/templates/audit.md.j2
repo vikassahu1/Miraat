@@ -1,0 +1,17 @@
+{% extends "_base.md.j2" %}
+{% block meaning %}
+{{ {
+    "low risk": "Your answers do not point to much harm from drinking at present.",
+    "increasing risk": "Drinking at this level can raise the chance of harm to health and daily life.",
+    "higher risk": "Drinking at this level is likely to be affecting health or daily life.",
+    "possible dependence": "This is the highest of the four zones on this questionnaire.",
+}[band.label] }}
+{%- endblock %}
+{% block next_steps %}
+{{ {
+    "low risk": "This score does not point to a particular action. Keep an eye on how much and how often you drink.",
+    "increasing risk": "Think about cutting down, and talk to a doctor if you would like support with it.",
+    "higher risk": "Share this screening result with a doctor or an alcohol support service.",
+    "possible dependence": "Arrange to see a doctor or an alcohol specialist soon, and take this result with you.",
+}[band.label] }}
+{%- endblock %}

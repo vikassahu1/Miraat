@@ -69,7 +69,6 @@ extend-immutable-calls = ["fastapi.Depends"]
 "./main.py" = ["ALL"]
 "app/__init__.py" = ["ALL"]
 "app/api/v1/**" = ["ALL"]
-"app/{logic,services}/**" = ["ALL"]
 "app/privacy/redaction.py" = ["ALL"]
 "{core_logic,tests/legacy}/**" = ["ALL"]
 
@@ -79,8 +78,6 @@ exclude = [
     "./main.py",
     "app/__init__.py",
     "app/api/v1/**",
-    "app/logic/**",
-    "app/services/**",
     "app/privacy/redaction.py",
     "core_logic/**",
     "tests/legacy/**",
@@ -94,7 +91,7 @@ plugins = ["pydantic.mypy"]
 warn_unused_configs = false
 
 [[tool.mypy.overrides]]
-module = ["yaml"]
+module = ["yaml", "reportlab.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
@@ -114,8 +111,6 @@ warn_unused_ignores = true
 [[tool.mypy.overrides]]
 module = [
     "app.api.v1.*",
-    "app.logic.*",
-    "app.services.*",
     "app.privacy.redaction",
     "core_logic.*",
     "main",

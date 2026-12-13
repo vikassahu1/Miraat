@@ -5,11 +5,12 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session as DbSession
 
+from app.llm.call import ModelCall
 from app.llm.client import LLMError, LLMResult
-from app.persistence.models import Decision
+from app.persistence.models import Decision, Session
 
 # Schema fields that carry free text. Add any new one here.
-TEXT_FIELDS = frozenset({"quote", "evidence_span", "question"})
+TEXT_FIELDS = frozenset({"quote", "quotes", "evidence_span", "question", "text"})
 
 
 def record_call(
@@ -49,6 +50,29 @@ def record_call(
             tokens_out=stats.tokens_out if stats else None,
             cost_usd=stats.cost_usd if stats else None,
         )
+    )
+
+
+def record_model_call(
+    db: DbSession,
+    session: Session,
+    stage: str,
+    call: ModelCall[Any],
+    *,
+    retries: int = 0,
+    fallback_used: bool = False,
+) -> None:
+    record_call(
+        db,
+        session_id=session.id,
+        turn_no=session.turn_count,
+        stage=stage,
+        model=call.model,
+        prompt_version=call.prompt_version,
+        input_hash=call.input_hash,
+        outcome=call.outcome,
+        retries=retries,
+        fallback_used=fallback_used,
     )
 
 

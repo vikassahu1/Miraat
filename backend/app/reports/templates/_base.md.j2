@@ -1,0 +1,28 @@
+## Your score
+{{ instrument.name }}: {{ score }} out of {{ instrument.max_score }} ({{ band.label }}).
+
+## What this means
+{{ band.summary }} {% block meaning %}{% endblock %}
+
+
+{% if reflection %}
+## What you shared
+{{ reflection }}
+
+{% endif %}
+## Suggested next steps
+{% block next_steps %}{% endblock %}
+
+If you feel unsafe, contact a helpline right away.
+
+{% if helplines %}
+## If you need help now
+{% for helpline in helplines %}
+{{ helpline.name }}: {{ helpline.number or helpline.website }}
+{% endfor %}
+
+{% endif %}
+## About this result
+This is a screening result, not a clinical assessment. Only a qualified professional can tell what is going on and what would help. Miraat does not replace professional care.
+
+Questionnaire: {{ instrument.name }}. Source: {{ instrument.source_url }}

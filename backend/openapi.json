@@ -256,6 +256,24 @@
         "title": "QuestionnaireView",
         "type": "object"
       },
+      "ReportSection": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          }
+        },
+        "required": [
+          "heading",
+          "body"
+        ],
+        "title": "ReportSection",
+        "type": "object"
+      },
       "ResultSummary": {
         "properties": {
           "band": {
@@ -315,10 +333,6 @@
             "title": "Created At",
             "type": "string"
           },
-          "disclaimer": {
-            "title": "Disclaimer",
-            "type": "string"
-          },
           "helplines": {
             "items": {
               "$ref": "#/components/schemas/Helpline"
@@ -343,10 +357,6 @@
             "title": "Max Score",
             "type": "integer"
           },
-          "next_steps": {
-            "title": "Next Steps",
-            "type": "string"
-          },
           "safety_flags": {
             "items": {
               "type": "string"
@@ -358,9 +368,12 @@
             "title": "Score",
             "type": "integer"
           },
-          "summary": {
-            "title": "Summary",
-            "type": "string"
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ReportSection"
+            },
+            "title": "Sections",
+            "type": "array"
           }
         },
         "required": [
@@ -370,11 +383,9 @@
           "score",
           "max_score",
           "band",
-          "summary",
+          "sections",
           "safety_flags",
           "helplines",
-          "next_steps",
-          "disclaimer",
           "created_at"
         ],
         "title": "ResultView",
