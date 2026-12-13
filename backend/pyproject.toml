@@ -70,7 +70,7 @@ extend-immutable-calls = ["fastapi.Depends"]
 "app/__init__.py" = ["ALL"]
 "app/api/v1/**" = ["ALL"]
 "app/{logic,services}/**" = ["ALL"]
-"app/{privacy/redaction.py,safety/checker.py}" = ["ALL"]
+"app/privacy/redaction.py" = ["ALL"]
 "{core_logic,tests/legacy}/**" = ["ALL"]
 
 [tool.ruff.format]
@@ -82,7 +82,6 @@ exclude = [
     "app/logic/**",
     "app/services/**",
     "app/privacy/redaction.py",
-    "app/safety/checker.py",
     "core_logic/**",
     "tests/legacy/**",
 ]
@@ -118,7 +117,6 @@ module = [
     "app.logic.*",
     "app.services.*",
     "app.privacy.redaction",
-    "app.safety.checker",
     "core_logic.*",
     "main",
 ]
