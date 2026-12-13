@@ -9,7 +9,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1] / "backend"
 
 # Creating the app reads the settings; none of these values reach the schema.
 os.environ.setdefault("DATABASE_URL", "postgresql://unused@localhost/unused")
-os.environ.setdefault("GOOGLE_API_KEY", "unused")
+os.environ.setdefault("GEMINI_API_KEY", "unused")
 os.environ.setdefault("ENCRYPTION_KEY", "unused")
 os.chdir(BACKEND_DIR)
 sys.path.insert(0, str(BACKEND_DIR))

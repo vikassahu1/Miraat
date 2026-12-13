@@ -7,7 +7,6 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115.5-009688.svg)](https://fastapi.tiangolo.com/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.5.1-EE4C2C.svg)](https://pytorch.org/)
-[![LangChain](https://img.shields.io/badge/LangChain-0.3.9-00ADD8.svg)](https://www.langchain.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791.svg)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](https://www.docker.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -350,8 +349,7 @@ backend/
 - **Authentication**: server-side sessions with argon2id password hashing
 
 ### **AI/ML**
-- **LLM Orchestration**: LangChain 0.3.9
-- **LLM Provider**: Google Gemini 2.5 Flash (via `langchain_google_genai`)
+- **LLM Provider**: Google Gemini (via `google-genai`)
 - **Zero-Shot Classification**: HuggingFace Transformers (facebook/bart-large-mnli)
 - **Embeddings**: Sentence-Transformers 3.3.1
 - **Deep Learning**: PyTorch 2.5.1
@@ -399,7 +397,7 @@ DB_NAME=miraat_db
 DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
 
 # API Keys
-GOOGLE_API_KEY=your_google_gemini_api_key_here
+GEMINI_API_KEY=your_google_gemini_api_key_here
 
 # Security Keys
 ENCRYPTION_KEY=your_fernet_encryption_key_here

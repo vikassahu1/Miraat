@@ -25,7 +25,7 @@ def backend_main():
     env = {
         "DATABASE_URL": f"sqlite:///{tempfile.mkdtemp()}/test.db",
         "ENCRYPTION_KEY": Fernet.generate_key().decode(),
-        "GOOGLE_API_KEY": "unused",
+        "GEMINI_API_KEY": "unused",
     }
     with pytest.MonkeyPatch.context() as patch:
         for name, value in env.items():
