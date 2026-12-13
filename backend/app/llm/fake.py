@@ -14,13 +14,6 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
     "drug_use": ("drug", "drugs", "cocaine", "cannabis", "opioid"),
 }
 
-PLACEHOLDER_QUESTIONS = (
-    "Can you tell me more about how this has been affecting you?",
-    "How long have you been feeling this way?",
-    "Has it changed how you sleep, eat or spend time with other people?",
-    "What does a difficult day look like for you right now?",
-)
-
 
 class FakeEvidenceExtractor:
     """A keyword stand-in for the model's evidence, for runs without one."""

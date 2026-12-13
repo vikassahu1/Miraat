@@ -19,14 +19,22 @@ from app.api.deps import (
 )
 from app.api.helplines import load_helplines
 from app.domain import belief
-from app.domain.constants import CONSENT_VERSION, MAX_TURNS
+from app.domain.constants import CONSENT_VERSION, MAX_TURNS, QUESTION_CONTEXT_TURNS
 from app.domain.evidence import extract
 from app.domain.models import Category, SessionState, TurnInput, TurnOutput
-from app.domain.policy import Continue, OfferTop2, OutOfScope, Screen, decide, top_two
+from app.domain.policy import (
+    Continue,
+    OfferTop2,
+    OutOfScope,
+    ProbeTarget,
+    Screen,
+    decide,
+    top_two,
+)
+from app.domain.question import write_question
 from app.instruments.registry import Instrument
 from app.llm.call import ModelCall
 from app.llm.client import LLMClient
-from app.llm.fake import PLACEHOLDER_QUESTIONS
 from app.llm.recorder import record_call
 from app.persistence import repositories
 from app.persistence.crypto import Crypto
@@ -143,8 +151,19 @@ def _start_screening(db: DbSession, session: Session, category: Category, reason
     return INSTRUMENT_MESSAGE
 
 
+def _ask(
+    db: DbSession, crypto: Crypto, session: Session, llm: LLMClient, target: ProbeTarget
+) -> str:
+    recent = repositories.list_turns(db, session.id, session.user_id)[-QUESTION_CONTEXT_TURNS:]
+    turns = [(turn.role, crypto.decrypt(turn.content_enc)) for turn in recent]
+    question = from_thread.run(write_question, target, turns, llm)
+    _record(db, session, "question", question.call, fallback_used=question.fallback_used)
+    return question.text
+
+
 def _settle(
     db: DbSession,
+    crypto: Crypto,
     session: Session,
     instruments: dict[str, Instrument],
     llm: LLMClient,
@@ -181,9 +200,9 @@ def _settle(
         case OfferTop2(categories):
             _start_refining(db, session)
             return _choice_message(list(categories))
-        case Continue():
+        case Continue(probe_target):
             _start_refining(db, session)
-            return PLACEHOLDER_QUESTIONS[(session.turn_count - 1) % len(PLACEHOLDER_QUESTIONS)]
+            return _ask(db, crypto, session, llm, probe_target)
 
 
 def _check_safety(db: DbSession, session: Session, llm: LLMClient, text: str) -> GateResult:
@@ -214,7 +233,7 @@ def _take_message(
         # The turn limit is used up, so the message is only checked for risk.
         reply = _choice_message(_choices(session, instruments))
     else:
-        reply = _settle(db, session, instruments, llm, text)
+        reply = _settle(db, crypto, session, instruments, llm, text)
     return reply, safety.verdict
 
 
