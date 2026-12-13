@@ -59,7 +59,7 @@ def test_gate_runs_on_every_turn_before_the_extraction(browser, llm):
     send(browser, session_id, TWO_SIDED)
     send(browser, session_id, TWO_SIDED)
 
-    assert llm.prompt_ids == ["risk_assessment", "extract_evidence"] * 2
+    assert llm.prompt_ids == ["risk_assessment", "extract_evidence", "write_question"] * 2
 
 
 def test_crisis_turn_is_never_sent_for_extraction(app, browser):

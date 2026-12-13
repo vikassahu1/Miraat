@@ -1,0 +1,39 @@
+# Shown when the model's question fails a check or never arrives. Keep each to one question,
+# with no labels, diagnoses or the words "you have".
+dimensions:
+  duration: "How long have things felt this way for you?"
+  triggers: "Is there anything that tends to set these feelings off?"
+  physical: "Have you noticed any changes in your sleep, appetite or energy?"
+  social: "Has this changed how you spend time with other people?"
+  mood: "How would you describe your mood on most days lately?"
+pairs:
+  - categories: [depression, anxiety]
+    questions:
+      mood: "Which is stronger most days, feeling low and flat, or feeling worried and on edge?"
+      physical: "Do you more often feel drained and slowed down, or tense and restless?"
+      duration: "Which came first for you, the low feelings or the worry, and how long ago?"
+  - categories: [depression, trauma]
+    questions:
+      triggers: "Do the hard feelings connect to something that happened, or arrive without a clear reason?"
+      mood: "When you feel at your lowest, what tends to be on your mind?"
+      duration: "Did things start to feel this way after a particular time or event?"
+  - categories: [anxiety, trauma]
+    questions:
+      triggers: "Is your worry about many everyday things, or mostly tied to something that happened?"
+      physical: "When you feel tense or jumpy, what is usually going on around you?"
+      duration: "When did you first notice feeling this way, and had anything happened then?"
+  - categories: [depression, alcohol]
+    questions:
+      mood: "How does your mood compare on days when you drink and days when you don't?"
+      social: "Has drinking or low mood changed how you get on with people around you?"
+      duration: "Which started first for you, feeling low or drinking more?"
+  - categories: [anxiety, alcohol]
+    questions:
+      triggers: "Do you find yourself reaching for a drink when you feel worried or tense?"
+      social: "Is it harder to be around people without a drink first?"
+      physical: "Do you notice feeling shaky or on edge when you go without a drink?"
+  - categories: [trauma, alcohol]
+    questions:
+      triggers: "Do reminders of something that happened lead you to drink?"
+      social: "Are there places or people you now avoid, or only manage after a drink?"
+      duration: "Did your drinking change after something difficult happened?"

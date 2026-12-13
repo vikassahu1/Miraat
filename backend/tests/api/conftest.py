@@ -1,11 +1,14 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session as DbSession
 
 from app.llm.fake import FakeEvidenceExtractor, FakeLLMClient
-from app.llm.schemas import CategoryEvidence, RiskAssessment, TurnEvidence
+from app.llm.schemas import CategoryEvidence, QuestionDraft, RiskAssessment, TurnEvidence
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+WRITTEN_QUESTION = "What has this been like for you?"
 
 
 class Browser(TestClient):
@@ -28,6 +31,9 @@ class KeywordLLM:
         self.prompt_ids.append(prompt_id)
         if schema is RiskAssessment:
             answer = RiskAssessment(level="none", evidence_span=None)
+        elif schema is QuestionDraft:
+            dimension = json.loads(user)["probe_dimension"]
+            answer = QuestionDraft(question=WRITTEN_QUESTION, probe_dimension=dimension)
         else:
             answer = TurnEvidence(
                 evidence=[

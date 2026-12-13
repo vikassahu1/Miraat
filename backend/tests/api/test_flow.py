@@ -2,9 +2,13 @@ import pytest
 from sqlalchemy import select
 
 from app.domain.constants import MAX_TURNS
+from app.domain.models import Category
+from app.domain.policy import ProbeDimension, ProbeTarget
+from app.domain.question import fallback_question
 from app.llm.client import CallStats, LLMOutputInvalid
 from app.llm.fake import FakeLLMClient
-from app.llm.schemas import RiskAssessment, TurnEvidence
+from app.llm.schemas import QuestionDraft, RiskAssessment, TurnEvidence
+from tests.api.conftest import WRITTEN_QUESTION
 
 DEPRESSED = "I have felt sad and worthless for weeks."
 TWO_SIDED = "I am sad and anxious."
@@ -89,6 +93,36 @@ def test_current_session_restores_the_transcript(browser):
     assert current["turns_used"] == 1
 
 
+def test_refining_turn_replies_with_the_written_question(browser, db):
+    from app.persistence.models import Decision
+
+    session_id = start_consented_session(browser)
+
+    turn = send(browser, session_id, TWO_SIDED).json()
+
+    assert turn["assistant_message"] == WRITTEN_QUESTION
+    row = db.scalars(select(Decision).where(Decision.stage == "question")).one()
+    assert row.valid and not row.fallback_used
+    assert row.output_json == {"probe_dimension": "mood"}
+
+
+def test_rejected_question_is_replaced_by_a_reviewed_one(app, browser, db):
+    from app.persistence.models import Decision
+
+    no_risk = RiskAssessment(level="none", evidence_span=None)
+    nothing = TurnEvidence(evidence=[], off_topic=False, ambiguous=False)
+    draft = QuestionDraft(question="Do you have a disorder?", probe_dimension="mood")
+    use_llm(app, no_risk, nothing, draft)
+    session_id = start_consented_session(browser)
+
+    turn = send(browser, session_id, TWO_SIDED).json()
+
+    target = ProbeTarget((Category.DEPRESSION, Category.ANXIETY), ProbeDimension.MOOD)
+    assert turn["assistant_message"] == fallback_question(target)
+    row = db.scalars(select(Decision).where(Decision.stage == "question")).one()
+    assert row.fallback_used
+
+
 def offer_two(browser):
     session_id = start_consented_session(browser)
     turns = [send(browser, session_id, TWO_SIDED).json() for _ in range(MAX_TURNS)]
@@ -158,7 +192,8 @@ def test_text_without_a_clue_ends_out_of_scope_at_the_limit(browser):
 def test_two_off_topic_turns_end_out_of_scope(app, browser):
     off_topic = TurnEvidence(evidence=[], off_topic=True, ambiguous=False)
     no_risk = RiskAssessment(level="none", evidence_span=None)
-    use_llm(app, no_risk, off_topic, no_risk, off_topic)
+    draft = QuestionDraft(question=WRITTEN_QUESTION, probe_dimension="mood")
+    use_llm(app, no_risk, off_topic, draft, no_risk, off_topic)
     session_id = start_consented_session(browser)
 
     states = [send(browser, session_id, "What is the weather?").json()["state"] for _ in range(2)]
