@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
@@ -16,6 +18,7 @@ from app.api.results import result_view
 from app.domain.models import ItemView, OptionView, QuestionnaireView, ResultView, SessionState
 from app.instruments.registry import Instrument, instrument_for_category
 from app.instruments.scoring import InvalidAnswers, score
+from app.llm.budget import is_over_budget
 from app.llm.client import LLMClient
 from app.llm.recorder import record_model_call
 from app.persistence import repositories
@@ -90,6 +93,8 @@ def save_answer(
 
 
 def _reflect(db: DbSession, crypto: Crypto, session: Session, llm: LLMClient) -> str | None:
+    if is_over_budget(db, session.id, datetime.now(UTC)):
+        return None
     messages = [
         crypto.decrypt(turn.content_enc)
         for turn in repositories.list_turns(db, session.id, session.user_id)

@@ -20,6 +20,7 @@ from app.settings import get_settings
 SESSION_COOKIE = "miraat_session"
 CSRF_COOKIE = "miraat_csrf"
 CSRF_HEADER = "X-CSRF-Token"
+SESSION_CHANGED = "The session changed in another request. Try again."
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 
@@ -141,6 +142,4 @@ def commit(db: DbSession) -> None:
         db.commit()
     except StaleDataError:
         db.rollback()
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "The session changed in another request. Try again."
-        ) from None
+        raise HTTPException(status.HTTP_409_CONFLICT, SESSION_CHANGED) from None

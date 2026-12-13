@@ -92,8 +92,27 @@ def test_slow_call_raises_llm_timeout(api):
         _ask(timeout_s=0.01)
 
 
-def test_provider_error_is_not_retried(api):
+@pytest.mark.parametrize("code", [429, 503])
+def test_busy_provider_is_tried_once_more(api, code):
+    busy = httpx.Response(code, json={"error": {"code": code}})
+    route = _route(api).mock(side_effect=[busy, _response('{"label": "low"}')])
+
+    result = _ask()
+
+    assert (result.parsed.label, result.stats.retries, route.call_count) == ("low", 1, 2)
+
+
+def test_second_failure_is_given_up(api):
     route = _route(api).mock(return_value=httpx.Response(503, json={"error": {"code": 503}}))
+
+    with pytest.raises(LLMError) as error:
+        _ask()
+
+    assert (error.value.stats.retries, route.call_count) == (1, 2)
+
+
+def test_rejected_request_is_not_retried(api):
+    route = _route(api).mock(return_value=httpx.Response(400, json={"error": {"code": 400}}))
 
     with pytest.raises(LLMError):
         _ask()

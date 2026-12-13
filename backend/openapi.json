@@ -527,6 +527,10 @@
             "title": "Choices",
             "type": "array"
           },
+          "degraded": {
+            "title": "Degraded",
+            "type": "boolean"
+          },
           "helplines": {
             "items": {
               "$ref": "#/components/schemas/Helpline"
@@ -557,7 +561,8 @@
           "max_turns",
           "resources_banner",
           "helplines",
-          "choices"
+          "choices",
+          "degraded"
         ],
         "title": "TurnOutput",
         "type": "object"
@@ -1202,6 +1207,7 @@
     },
     "/api/sessions/{session_id}/turns": {
       "post": {
+        "description": "Sending a key again returns the first reply and changes nothing.",
         "operationId": "add_user_turn_api_sessions__session_id__turns_post",
         "parameters": [
           {
@@ -1211,6 +1217,16 @@
             "schema": {
               "format": "uuid",
               "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Idempotency-Key",
               "type": "string"
             }
           }

@@ -43,7 +43,7 @@ def record_call(
             input_hash=input_hash,
             output_json=output,
             valid=isinstance(outcome, LLMResult),
-            retries=retries,
+            retries=retries + (stats.retries if stats else 0),
             fallback_used=fallback_used,
             latency_ms=stats.latency_ms if stats else None,
             tokens_in=stats.tokens_in if stats else None,
