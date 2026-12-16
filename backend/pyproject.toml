@@ -50,8 +50,8 @@ dev = [
 packages = ["core_logic"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/unit", "tests/api"]
-pythonpath = ["."]
+testpaths = ["tests/unit", "tests/api", "../evals/tests"]
+pythonpath = [".", ".."]
 
 [tool.ruff]
 line-length = 100
@@ -88,8 +88,9 @@ exclude = [
 
 [tool.mypy]
 python_version = "3.12"
-files = ["app"]
+files = ["app", "../evals/simulator.py", "../evals/tests"]
 explicit_package_bases = true
+mypy_path = ".."
 plugins = ["pydantic.mypy"]
 warn_unused_configs = false
 

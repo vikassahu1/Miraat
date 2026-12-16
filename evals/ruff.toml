@@ -1,0 +1,4 @@
+extend = "../backend/pyproject.toml"
+src = ["../backend", ".."]
+# Recorded baseline code from the old app.
+extend-exclude = ["baselines"]
