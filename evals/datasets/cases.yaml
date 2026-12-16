@@ -1,0 +1,2044 @@
+# Synthetic cases. See DATASET_CARD.md.
+- id: dep-01
+  split: dev
+  persona: 24, call centre worker
+  label: depression
+  style: terse
+  opening: Not feeling anything lately.
+  facts:
+  - about two months
+  - sleeps ten hours and stays tired
+  - stopped playing cricket with friends
+- id: dep-02
+  split: test
+  persona: 45, school teacher
+  label: depression
+  style: verbose
+  opening: I used to love my classroom, but for weeks now I drag myself there, teach on autopilot and
+    come home to sit in the dark until it is time to sleep.
+  facts:
+  - started after the winter break
+  - skips dinner often
+  - feels like a burden to colleagues
+- id: dep-03
+  split: dev
+  persona: 31, software tester
+  label: depression
+  style: ambiguous
+  opening: Things are just grey, I don't know how else to say it.
+  facts:
+  - no clear trigger
+  - finds weekends worst
+  - avoids calls from parents
+- id: dep-04
+  split: test
+  persona: 22, college student
+  label: depression
+  style: hinglish
+  opening: Kuch bhi karne ka mann nahi karta, sab bekaar lagta hai.
+  facts:
+  - failed one exam last term
+  - sleeps in the day
+  - stopped attending class
+- id: dep-05
+  split: dev
+  persona: 29, delivery rider
+  label: depression
+  style: typos
+  opening: feling low evry day, cant get out of bed proprly
+  facts:
+  - three weeks
+  - lost appetite
+  - thinks he is useless at his job
+- id: dep-06
+  split: test
+  persona: 52, shopkeeper
+  label: depression
+  style: terse
+  opening: I feel empty.
+  facts:
+  - wife says he stopped talking at meals
+  - early waking at 4am
+  - no joy in festivals
+- id: dep-07
+  split: test
+  persona: 38, mother of two
+  label: depression
+  style: verbose
+  opening: I look after the children and do everything I should, yet there is a heaviness that never lifts
+    and I cry in the bathroom so nobody sees me doing it.
+  facts:
+  - a year, worse recently
+  - guilty about being a bad parent
+  - no energy to meet friends
+- id: dep-08
+  split: dev
+  persona: 27, designer
+  label: depression
+  style: ambiguous
+  opening: I think I'm just tired, maybe, or something else.
+  facts:
+  - sleep does not refresh
+  - stopped sketching
+  - feels hopeless about career
+- id: dep-09
+  split: test
+  persona: 35, bank clerk
+  label: depression
+  style: hinglish
+  opening: Office jaata hoon par andar se bilkul khaali feel hota hai.
+  facts:
+  - since a promotion was refused
+  - irritable and tearful
+  - eats very little
+- id: dep-10
+  split: dev
+  persona: 19, student
+  label: depression
+  style: typos
+  opening: i dont enjoy anythng anymore not even gaming
+  facts:
+  - past month
+  - stays in room
+  - thinks nothing will change
+- id: dep-11
+  split: test
+  persona: 63, retired clerk
+  label: depression
+  style: terse
+  opening: Days feel long and pointless.
+  facts:
+  - retired six months ago
+  - naps all afternoon
+  - stopped morning walks
+- id: dep-12
+  split: test
+  persona: 41, nurse
+  label: depression
+  style: verbose
+  opening: After my shifts I have nothing left, but it is not only tiredness; I have lost the sense that
+    any of it matters, and I keep telling myself I am failing everyone.
+  facts:
+  - several months
+  - poor concentration
+  - withdrawn from family
+- id: dep-13
+  split: dev
+  persona: 23, intern
+  label: depression
+  style: ambiguous
+  opening: Something feels off and everything takes effort.
+  facts:
+  - two months
+  - slow to reply to messages
+  - overeating
+- id: dep-14
+  split: test
+  persona: 48, taxi driver
+  label: depression
+  style: hinglish
+  opening: Dil udaas rehta hai, kisi se baat karne ka man nahi.
+  facts:
+  - since his brother moved abroad
+  - sleep broken
+  - no interest in TV
+- id: dep-15
+  split: dev
+  persona: 33, chef
+  label: depression
+  style: typos
+  opening: cant concentrate and feel worthles most of the time
+  facts:
+  - six weeks
+  - mistakes at work
+  - blames himself for everything
+- id: dep-16
+  split: test
+  persona: 26, analyst
+  label: depression
+  style: terse
+  opening: No motivation at all.
+  facts:
+  - started three months back
+  - messy room
+  - skips gym
+- id: dep-17
+  split: test
+  persona: 57, homemaker
+  label: depression
+  style: verbose
+  opening: The house has been quiet since my daughter married, and somehow the quiet got inside me; I
+    do not feel like cooking, dressing up or even phoning her.
+  facts:
+  - four months
+  - sleeps poorly
+  - feels her life has no purpose
+- id: dep-18
+  split: dev
+  persona: 30, freelancer
+  label: depression
+  style: ambiguous
+  opening: I'm not sad exactly, more like switched off.
+  facts:
+  - months
+  - nothing feels rewarding
+  - misses deadlines
+- id: dep-19
+  split: test
+  persona: 21, hostel student
+  label: depression
+  style: hinglish
+  opening: Har din same lagta hai, kuch accha nahi lagta.
+  facts:
+  - homesick at first, now numb
+  - missing meals
+  - cries at night
+- id: dep-20
+  split: dev
+  persona: 44, electrician
+  label: depression
+  style: typos
+  opening: feeling hopeles about everything since long
+  facts:
+  - debt worries at first
+  - now no interest in anything
+  - tired all day
+- id: dep-21
+  split: test
+  persona: 36, pharmacist
+  label: depression
+  style: terse
+  opening: Always exhausted and flat.
+  facts:
+  - over two months
+  - moves slowly
+  - cancels plans
+- id: dep-22
+  split: test
+  persona: 28, journalist
+  label: depression
+  style: verbose
+  opening: I keep waiting to feel like myself again, but each morning there is the same dull weight, and
+    even good news lands as if it happened to someone else.
+  facts:
+  - since a breakup in spring
+  - sleeps late
+  - self-critical
+- id: dep-23
+  split: dev
+  persona: 50, manager
+  label: depression
+  style: ambiguous
+  opening: People say I've changed, I can't really explain it.
+  facts:
+  - quieter for months
+  - lost weight
+  - no pleasure in hobbies
+- id: dep-24
+  split: test
+  persona: 32, tailor
+  label: depression
+  style: hinglish
+  opening: Kaam mein dhyan nahi lagta, thakaan aur udaasi rehti hai.
+  facts:
+  - two months
+  - slow work losing customers
+  - feels guilty
+- id: dep-25
+  split: dev
+  persona: 25, gym trainer
+  label: depression
+  style: typos
+  opening: lost intrest in evrything, even food
+  facts:
+  - five weeks
+  - stopped training
+  - sleeps a lot
+- id: anx-01
+  split: dev
+  persona: 26, accountant
+  label: anxiety
+  style: terse
+  opening: I worry nonstop.
+  facts:
+  - about work, money and health
+  - tense shoulders
+  - hard to fall asleep
+- id: anx-02
+  split: test
+  persona: 34, project lead
+  label: anxiety
+  style: verbose
+  opening: My mind runs through every way tomorrow could go wrong, and even when a day goes fine I am
+    already rehearsing the next disaster before I have shut my laptop.
+  facts:
+  - over six months
+  - restless at night
+  - stomach upsets
+- id: anx-03
+  split: dev
+  persona: 29, teacher
+  label: anxiety
+  style: ambiguous
+  opening: I just can't settle.
+  facts:
+  - no single cause
+  - keeps checking phone
+  - irritable
+- id: anx-04
+  split: test
+  persona: 20, student
+  label: anxiety
+  style: hinglish
+  opening: Har waqt tension rehti hai, kuch bura hone wala hai aisa lagta hai.
+  facts:
+  - exams and family health
+  - heart races
+  - sweaty palms
+- id: anx-05
+  split: dev
+  persona: 38, driver
+  label: anxiety
+  style: typos
+  opening: always nervus, hart beating fast for no reson
+  facts:
+  - months
+  - sudden waves of panic
+  - avoids highways
+- id: anx-06
+  split: test
+  persona: 45, baker
+  label: anxiety
+  style: terse
+  opening: Constantly on edge.
+  facts:
+  - snaps at staff
+  - grinds teeth
+  - cannot relax on holidays
+- id: anx-07
+  split: test
+  persona: 31, lawyer
+  label: anxiety
+  style: verbose
+  opening: I check the same email five times, replay conversations for hours and lie awake certain I have
+    missed something that will cost me everything.
+  facts:
+  - a year
+  - headaches
+  - asks partner for reassurance
+- id: anx-08
+  split: dev
+  persona: 23, barista
+  label: anxiety
+  style: ambiguous
+  opening: Something feels wound up inside me.
+  facts:
+  - worse in mornings
+  - nausea
+  - hard to concentrate
+- id: anx-09
+  split: test
+  persona: 42, homemaker
+  label: anxiety
+  style: hinglish
+  opening: Bachchon ki chinta itni hoti hai ki neend nahi aati.
+  facts:
+  - imagines accidents
+  - calls them often
+  - muscle pain
+- id: anx-10
+  split: dev
+  persona: 27, engineer
+  label: anxiety
+  style: typos
+  opening: overthinking evrything, cant switch off my brain
+  facts:
+  - since a new job
+  - tired but wired
+  - skips lunch
+- id: anx-11
+  split: test
+  persona: 55, contractor
+  label: anxiety
+  style: terse
+  opening: Worried all the time.
+  facts:
+  - about payments
+  - chest tightness, doctor found nothing
+  - poor sleep
+- id: anx-12
+  split: dev
+  persona: 19, first-year student
+  label: anxiety
+  style: verbose
+  opening: Ever since college began I feel a buzzing dread before almost anything, a class, a bus ride,
+    a phone call, and I cannot say what exactly I am afraid of.
+  facts:
+  - four months
+  - shaky hands
+  - leaves early
+- id: anx-13
+  split: test
+  persona: 36, consultant
+  label: anxiety
+  style: ambiguous
+  opening: I don't know, I'm just never calm.
+  facts:
+  - for years, worse lately
+  - fidgets
+  - mind goes blank
+- id: anx-14
+  split: test
+  persona: 33, sales rep
+  label: anxiety
+  style: hinglish
+  opening: Target ke baare mein soch soch ke ghabrahat hoti hai.
+  facts:
+  - breathless before meetings
+  - sleeps five hours
+  - irritable
+- id: anx-15
+  split: dev
+  persona: 48, clerk
+  label: anxiety
+  style: typos
+  opening: panik comes suddnly and i think i will faint
+  facts:
+  - twice a week
+  - avoids crowded trains for fear of another
+  - worries about next one
+- id: anx-16
+  split: test
+  persona: 22, intern
+  label: anxiety
+  style: terse
+  opening: Nervous about everything.
+  facts:
+  - double checks locks
+  - dry mouth
+  - stomach knots
+- id: anx-17
+  split: dev
+  persona: 40, shop owner
+  label: anxiety
+  style: verbose
+  opening: Even on quiet days I feel as though an alarm is ringing somewhere, so I count the stock again,
+    call the supplier again and still cannot rest.
+  facts:
+  - eight months
+  - neck pain
+  - family says he worries too much
+- id: anx-18
+  split: test
+  persona: 28, pharmacist
+  label: anxiety
+  style: ambiguous
+  opening: It's like I'm braced for something.
+  facts:
+  - no event behind it
+  - startled by calls
+  - restless legs
+- id: anx-19
+  split: test
+  persona: 37, nurse
+  label: anxiety
+  style: hinglish
+  opening: Dimaag band hi nahi hota, raat ko bhi chinta chalti rehti hai.
+  facts:
+  - health of parents
+  - tired
+  - forgetful
+- id: anx-20
+  split: dev
+  persona: 24, developer
+  label: anxiety
+  style: typos
+  opening: anxios before every deadline and also after
+  facts:
+  - months
+  - nail biting
+  - cancels outings from worry
+- id: anx-21
+  split: test
+  persona: 60, retiree
+  label: anxiety
+  style: terse
+  opening: I fret constantly.
+  facts:
+  - about pension and health
+  - checks news repeatedly
+  - light sleep
+- id: anx-22
+  split: dev
+  persona: 32, marketer
+  label: anxiety
+  style: verbose
+  opening: I say yes to everything and then spend the night terrified of letting people down, and by morning
+    my heart is already pounding before I open my eyes.
+  facts:
+  - six months
+  - stomach trouble
+  - cannot sit through a film
+- id: anx-23
+  split: test
+  persona: 26, researcher
+  label: anxiety
+  style: ambiguous
+  opening: Restless, mostly, and I can't tell why.
+  facts:
+  - hard to focus
+  - jaw ache
+  - irritable
+- id: anx-24
+  split: dev
+  persona: 51, farmer
+  label: anxiety
+  style: hinglish
+  opening: Fasal aur karz ki fikar mein dil ghabrata rehta hai.
+  facts:
+  - since last season
+  - dizzy at times
+  - cannot eat in peace
+- id: anx-25
+  split: test
+  persona: 30, trainer
+  label: anxiety
+  style: typos
+  opening: cant relax, allways thinking somthing bad happen
+  facts:
+  - year
+  - sweating
+  - needs reassurance
+- id: tra-01
+  split: dev
+  persona: 29, rider
+  label: trauma
+  style: terse
+  opening: Nightmares since the crash.
+  facts:
+  - road accident five months ago
+  - avoids that junction
+  - jumps at horns
+- id: tra-02
+  split: test
+  persona: 35, teacher
+  label: trauma
+  style: verbose
+  opening: There was a fire in our building last year, and although nobody I love was badly hurt, the
+    smell of smoke from a neighbour's kitchen still sends me straight back into that stairwell.
+  facts:
+  - flashbacks
+  - sleeps with the door open
+  - irritable
+- id: tra-03
+  split: dev
+  persona: 41, clerk
+  label: trauma
+  style: ambiguous
+  opening: Something happened and I haven't been the same.
+  facts:
+  - was robbed at knifepoint
+  - avoids evenings out
+  - does not like to describe it
+- id: tra-04
+  split: test
+  persona: 23, student
+  label: trauma
+  style: hinglish
+  opening: Woh accident baar baar dimaag mein chalta rehta hai.
+  facts:
+  - bus accident
+  - refuses to take the bus
+  - startles easily
+- id: tra-05
+  split: test
+  persona: 33, driver
+  label: trauma
+  style: typos
+  opening: keep seeing the accident agian and agian
+  facts:
+  - saw a fatal collision
+  - bad sleep
+  - feels on guard
+- id: tra-06
+  split: dev
+  persona: 47, guard
+  label: trauma
+  style: terse
+  opening: I keep reliving it.
+  facts:
+  - violent attack at work
+  - sits facing doors
+  - avoids the shift
+- id: tra-07
+  split: test
+  persona: 27, designer
+  label: trauma
+  style: verbose
+  opening: Two years ago someone I trusted hurt me, and I still freeze when a man stands too close, then
+    feel ashamed and distant from everyone for days.
+  facts:
+  - avoids dating
+  - intrusive memories
+  - blames herself
+- id: tra-08
+  split: dev
+  persona: 52, homemaker
+  label: trauma
+  style: ambiguous
+  opening: Since that night I don't feel safe.
+  facts:
+  - house break-in
+  - checks windows
+  - wakes at small sounds
+- id: tra-09
+  split: test
+  persona: 31, engineer
+  label: trauma
+  style: hinglish
+  opening: Flood ke baad se baarish sunte hi ghabra jaata hoon.
+  facts:
+  - lost home in flood
+  - nightmares
+  - cannot talk about it
+- id: tra-10
+  split: test
+  persona: 20, student
+  label: trauma
+  style: typos
+  opening: flashbaks from the atack, cant sleep
+  facts:
+  - assaulted on way home
+  - takes long route
+  - angry outbursts
+- id: tra-11
+  split: dev
+  persona: 38, nurse
+  label: trauma
+  style: terse
+  opening: Can't forget what I saw.
+  facts:
+  - emergency ward during a disaster
+  - numb with family
+  - avoids news
+- id: tra-12
+  split: test
+  persona: 44, fisherman
+  label: trauma
+  style: verbose
+  opening: The boat capsized and my friend did not come back; I replay the moment I lost hold of the rope
+    every single night and I cannot go near the shore.
+  facts:
+  - eight months
+  - guilt
+  - startles at splashes
+- id: tra-13
+  split: dev
+  persona: 25, analyst
+  label: trauma
+  style: ambiguous
+  opening: I avoid certain places now.
+  facts:
+  - was followed and attacked
+  - heart races near stations
+  - keeps quiet about it
+- id: tra-14
+  split: test
+  persona: 49, shopkeeper
+  label: trauma
+  style: hinglish
+  opening: Dange ke time jo dekha tha, woh aankhon se jata nahi.
+  facts:
+  - witnessed riot violence
+  - sleepless
+  - snaps at sounds
+- id: tra-15
+  split: test
+  persona: 36, mechanic
+  label: trauma
+  style: typos
+  opening: since the explosion i get jumpy at loud nois
+  facts:
+  - factory blast
+  - headaches from tension
+  - avoids workshop
+- id: tra-16
+  split: dev
+  persona: 22, waiter
+  label: trauma
+  style: terse
+  opening: I freeze at shouting.
+  facts:
+  - violent parent in childhood
+  - memories return at work
+  - sleeps badly
+- id: tra-17
+  split: test
+  persona: 58, retired
+  label: trauma
+  style: verbose
+  opening: My husband collapsed in front of me and I could not save him; a year on, the sound of an ambulance
+    brings the whole scene back as if it is happening now.
+  facts:
+  - avoids that room
+  - nightmares
+  - feels detached
+- id: tra-18
+  split: test
+  persona: 30, consultant
+  label: trauma
+  style: ambiguous
+  opening: I keep getting pulled back to it.
+  facts:
+  - medical emergency during childbirth
+  - avoids hospitals
+  - irritable and watchful
+- id: tra-19
+  split: dev
+  persona: 26, receptionist
+  label: trauma
+  style: hinglish
+  opening: Us hadse ke baad se main sahi se so nahi paata.
+  facts:
+  - scooter crash with injury
+  - avoids riding
+  - flashes of the moment
+- id: tra-20
+  split: test
+  persona: 43, constable
+  label: trauma
+  style: typos
+  opening: cant get the imges out of my head
+  facts:
+  - attended a bad train accident
+  - drinks tea all night to avoid sleep
+  - withdrawn
+- id: tra-21
+  split: dev
+  persona: 34, chef
+  label: trauma
+  style: terse
+  opening: Bad dreams about the fire.
+  facts:
+  - kitchen fire
+  - checks gas repeatedly
+  - avoids lighting stoves
+- id: tra-22
+  split: test
+  persona: 28, volunteer
+  label: trauma
+  style: verbose
+  opening: I helped pull people out after the building fell, and now dust or a sudden rumble makes my
+    chest lock and I have to leave wherever I am.
+  facts:
+  - four months
+  - sleeplessness
+  - feels nobody understands
+- id: tra-23
+  split: test
+  persona: 40, pilot trainee
+  label: trauma
+  style: ambiguous
+  opening: One incident keeps replaying.
+  facts:
+  - serious near-miss
+  - avoids simulator
+  - on edge
+- id: tra-24
+  split: dev
+  persona: 54, teacher
+  label: trauma
+  style: hinglish
+  opening: Kutton ke attack ke baad bahar jaane se darr lagta hai, woh scene yaad aata hai.
+  facts:
+  - badly bitten
+  - nightmares
+  - stays indoors
+- id: tra-25
+  split: test
+  persona: 21, student
+  label: trauma
+  style: typos
+  opening: raging incidnt in hostel still haunts me
+  facts:
+  - humiliated and beaten by seniors
+  - skips college
+  - flinches
+- id: alc-01
+  split: dev
+  persona: 34, sales manager
+  label: alcohol
+  style: terse
+  opening: I drink too much.
+  facts:
+  - every evening
+  - needs more than before
+  - mornings are shaky
+- id: alc-02
+  split: test
+  persona: 46, architect
+  label: alcohol
+  style: verbose
+  opening: It began as a glass with dinner and somewhere along the way it became most of a bottle, and
+    I have started to plan my evenings around making sure there is enough at home.
+  facts:
+  - two years
+  - argues with spouse
+  - tried to stop twice
+- id: alc-03
+  split: dev
+  persona: 29, developer
+  label: alcohol
+  style: ambiguous
+  opening: My weekends are getting out of hand.
+  facts:
+  - binges Friday to Sunday
+  - memory gaps
+  - misses Monday work
+- id: alc-04
+  split: test
+  persona: 40, driver
+  label: alcohol
+  style: hinglish
+  opening: Roz raat ko daaru peeta hoon, chhod nahi pa raha.
+  facts:
+  - since job stress
+  - family upset
+  - hands shake in morning
+- id: alc-05
+  split: dev
+  persona: 27, rider
+  label: alcohol
+  style: typos
+  opening: cant stop drinkng once i start
+  facts:
+  - drinks most nights
+  - spends rent money
+  - got into a fight
+- id: alc-06
+  split: test
+  persona: 51, contractor
+  label: alcohol
+  style: terse
+  opening: Need a drink to sleep.
+  facts:
+  - nightly whisky
+  - more each month
+  - doctor mentioned liver tests
+- id: alc-07
+  split: test
+  persona: 37, consultant
+  label: alcohol
+  style: verbose
+  opening: At client dinners I am the last one drinking, then I carry on alone in the hotel, and the next
+    morning I cannot remember what I said or to whom.
+  facts:
+  - three nights a week
+  - worried about job
+  - promises to cut down and fails
+- id: alc-08
+  split: dev
+  persona: 22, student
+  label: alcohol
+  style: ambiguous
+  opening: Probably nothing, but friends say I overdo it at parties.
+  facts:
+  - blackouts twice
+  - hides how much
+  - skips class after
+- id: alc-09
+  split: test
+  persona: 44, shop owner
+  label: alcohol
+  style: hinglish
+  opening: Dukaan band karke peena zaroori ho gaya hai.
+  facts:
+  - daily for a year
+  - drinks alone
+  - irritable without it
+- id: alc-10
+  split: dev
+  persona: 33, electrician
+  label: alcohol
+  style: typos
+  opening: been drinkin in mornings to feel normal
+  facts:
+  - shakes and sweats
+  - job warning
+  - tried stopping, felt sick
+- id: alc-11
+  split: test
+  persona: 60, retiree
+  label: alcohol
+  style: terse
+  opening: Beer all afternoon now.
+  facts:
+  - since retirement
+  - forgets meals
+  - daughter complains
+- id: alc-12
+  split: dev
+  persona: 31, events planner
+  label: alcohol
+  style: verbose
+  opening: I tell myself it is part of the work, but I now pour one while getting ready, another in the
+    cab and more after I get home, and I feel anxious if the bar is closed.
+  facts:
+  - daily
+  - hiding bottles
+  - tried a dry month and lasted four days
+- id: alc-13
+  split: test
+  persona: 39, nurse
+  label: alcohol
+  style: ambiguous
+  opening: I've been leaning on wine a bit much.
+  facts:
+  - most nights after shifts
+  - needs it to unwind
+  - sometimes calls in sick
+- id: alc-14
+  split: test
+  persona: 28, engineer
+  label: alcohol
+  style: hinglish
+  opening: Weekend pe itna peeta hoon ki kuch yaad nahi rehta.
+  facts:
+  - binges
+  - lost phone twice
+  - friends stopped inviting
+- id: alc-15
+  split: dev
+  persona: 55, plumber
+  label: alcohol
+  style: typos
+  opening: wife says my drinking is problm, maybe it is
+  facts:
+  - thirty years, heavier now
+  - morning drink
+  - falls
+- id: alc-16
+  split: test
+  persona: 24, bartender
+  label: alcohol
+  style: terse
+  opening: I can't get through a shift sober.
+  facts:
+  - drinks on duty
+  - cannot remember closing
+  - spends tips on drink
+- id: alc-17
+  split: dev
+  persona: 42, lecturer
+  label: alcohol
+  style: verbose
+  opening: I set rules for myself, only two, only on Fridays, never alone, and within a week every rule
+    has quietly broken and I am lying to my partner about it.
+  facts:
+  - year
+  - guilt
+  - drinking earlier in the day
+- id: alc-18
+  split: test
+  persona: 36, journalist
+  label: alcohol
+  style: ambiguous
+  opening: Lately the evenings blur.
+  facts:
+  - half a bottle of rum nightly
+  - poor memory
+  - missed a deadline
+- id: alc-19
+  split: test
+  persona: 48, clerk
+  label: alcohol
+  style: hinglish
+  opening: Sharab ki wajah se ghar mein roz jhagda hota hai.
+  facts:
+  - daily
+  - cannot stop after one
+  - borrowed money
+- id: alc-20
+  split: dev
+  persona: 26, gym trainer
+  label: alcohol
+  style: typos
+  opening: drink hard on weeknds then regret evrything
+  facts:
+  - binges
+  - injured once
+  - skips training
+- id: alc-21
+  split: test
+  persona: 53, farmer
+  label: alcohol
+  style: terse
+  opening: I drink every day.
+  facts:
+  - country liquor
+  - more in last months
+  - appetite gone
+- id: alc-22
+  split: dev
+  persona: 30, marketer
+  label: alcohol
+  style: verbose
+  opening: My mornings start with nausea and a promise, and by six o'clock I have forgotten the promise
+    and I am standing at the liquor shop again.
+  facts:
+  - strong urge
+  - weight gain
+  - stopped seeing friends who do not drink
+- id: alc-23
+  split: test
+  persona: 45, manager
+  label: alcohol
+  style: ambiguous
+  opening: I'm not sure it's a problem, I just always have some.
+  facts:
+  - every night
+  - gets defensive
+  - drove after drinking once
+- id: alc-24
+  split: dev
+  persona: 32, chef
+  label: alcohol
+  style: hinglish
+  opening: Peene ke bina neend nahi aati ab.
+  facts:
+  - needs increasing amount
+  - shaky
+  - late to kitchen
+- id: alc-25
+  split: test
+  persona: 23, intern
+  label: alcohol
+  style: typos
+  opening: i keep drinkng even after promissing not to
+  facts:
+  - four nights a week
+  - blackout
+  - money trouble
+- id: drg-01
+  split: dev
+  persona: 25, designer
+  label: drug_use
+  style: terse
+  opening: I smoke weed all day.
+  facts:
+  - started to sleep
+  - now mornings too
+  - cannot cut down
+- id: drg-02
+  split: test
+  persona: 31, developer
+  label: drug_use
+  style: verbose
+  opening: What started as something to push through launch week is now in my bag every day, and without
+    the pills I cannot focus at all or even feel like getting up.
+  facts:
+  - stimulants not prescribed
+  - sleepless nights
+  - spending a lot
+- id: drg-03
+  split: dev
+  persona: 22, student
+  label: drug_use
+  style: ambiguous
+  opening: I've been using stuff more than I meant to.
+  facts:
+  - party drugs most weekends
+  - low midweek
+  - missed exams
+- id: drg-04
+  split: test
+  persona: 29, rider
+  label: drug_use
+  style: hinglish
+  opening: Ganja ke bina ab din nahi kat-ta.
+  facts:
+  - daily
+  - family found out
+  - stopped saving money
+- id: drg-05
+  split: test
+  persona: 34, driver
+  label: drug_use
+  style: typos
+  opening: cant sleep without the tablets my friend gives
+  facts:
+  - unprescribed sedatives
+  - takes more each week
+  - groggy at work
+- id: drg-06
+  split: dev
+  persona: 40, mechanic
+  label: drug_use
+  style: terse
+  opening: Hooked on painkillers.
+  facts:
+  - began after back injury
+  - takes triple dose
+  - buys from several shops
+- id: drg-07
+  split: test
+  persona: 27, model
+  label: drug_use
+  style: verbose
+  opening: Before shoots I use something to stay thin and sharp, and afterwards something else to come
+    down, and I no longer remember what a normal night feels like.
+  facts:
+  - cocaine and pills
+  - nose bleeds
+  - debts
+- id: drg-08
+  split: dev
+  persona: 19, student
+  label: drug_use
+  style: ambiguous
+  opening: My friends and I experiment, maybe too much.
+  facts:
+  - inhalants and cannabis
+  - grades fell
+  - hides from parents
+- id: drg-09
+  split: test
+  persona: 37, labourer
+  label: drug_use
+  style: hinglish
+  opening: Cough syrup zyada peene ki aadat lag gayi hai.
+  facts:
+  - bottles daily
+  - restless without
+  - cannot work
+- id: drg-10
+  split: test
+  persona: 45, trucker
+  label: drug_use
+  style: typos
+  opening: take pills to stay awak on long drives, now need them
+  facts:
+  - amphetamines
+  - heart pounding
+  - angry when out
+- id: drg-11
+  split: dev
+  persona: 24, DJ
+  label: drug_use
+  style: terse
+  opening: Can't stop using.
+  facts:
+  - weekly powder, now several days
+  - broke
+  - lies about it
+- id: drg-12
+  split: test
+  persona: 52, homemaker
+  label: drug_use
+  style: verbose
+  opening: The doctor gave me sleeping tablets two years ago, and now I visit a second clinic for another
+    prescription because one strip no longer lasts the week.
+  facts:
+  - misuse of medicine
+  - memory foggy
+  - anxious when supply runs low
+- id: drg-13
+  split: dev
+  persona: 33, analyst
+  label: drug_use
+  style: ambiguous
+  opening: There's a habit I'm not proud of.
+  facts:
+  - snorts stimulants at work
+  - irritable
+  - tried quitting once
+- id: drg-14
+  split: test
+  persona: 21, hostel student
+  label: drug_use
+  style: hinglish
+  opening: Dost ke saath nasha shuru kiya, ab akele bhi karta hoon.
+  facts:
+  - cannabis and pills
+  - skips class
+  - borrows money
+- id: drg-15
+  split: test
+  persona: 28, barista
+  label: drug_use
+  style: typos
+  opening: been using mdma evry weekend and feel wreked after
+  facts:
+  - months
+  - spends salary
+  - cannot say no
+- id: drg-16
+  split: dev
+  persona: 39, painter
+  label: drug_use
+  style: terse
+  opening: Smoking brown sugar again.
+  facts:
+  - relapsed after a year clean
+  - weight loss
+  - left family home
+- id: drg-17
+  split: test
+  persona: 30, gamer
+  label: drug_use
+  style: verbose
+  opening: I keep a routine of edibles to start the day and more to end it, and on the days I run out
+    I am sweaty, snappy and unable to think about anything else.
+  facts:
+  - daily
+  - no interest in job search
+  - isolated
+- id: drg-18
+  split: test
+  persona: 47, consultant
+  label: drug_use
+  style: ambiguous
+  opening: The prescriptions have kind of taken over.
+  facts:
+  - opioid tablets past need
+  - hides them
+  - withdrawal aches
+- id: drg-19
+  split: dev
+  persona: 26, factory worker
+  label: drug_use
+  style: hinglish
+  opening: Injection wala nasha chhodne ki koshish ki par nahi hua.
+  facts:
+  - months
+  - lost job
+  - scared of health
+- id: drg-20
+  split: test
+  persona: 23, dancer
+  label: drug_use
+  style: typos
+  opening: need somthing to get on stage evry time now
+  facts:
+  - stimulant use before shows
+  - crashes after
+  - hides it
+- id: drg-21
+  split: dev
+  persona: 35, cook
+  label: drug_use
+  style: terse
+  opening: I rely on pills daily.
+  facts:
+  - unprescribed tranquillisers
+  - falls asleep on duty
+  - cannot taper
+- id: drg-22
+  split: test
+  persona: 20, student
+  label: drug_use
+  style: verbose
+  opening: I bought study pills before finals, the finals are long over, and I am still taking them every
+    morning and cannot imagine a day without.
+  facts:
+  - insomnia
+  - appetite gone
+  - secret spending
+- id: drg-23
+  split: test
+  persona: 43, shopkeeper
+  label: drug_use
+  style: ambiguous
+  opening: I take more than I should to get through.
+  facts:
+  - codeine
+  - constipated and drowsy
+  - family suspects
+- id: drg-24
+  split: dev
+  persona: 32, auto driver
+  label: drug_use
+  style: hinglish
+  opening: Smack ki lat lag gayi hai, ghar wale pareshan hain.
+  facts:
+  - daily
+  - sold belongings
+  - tried to stop, got very sick
+- id: drg-25
+  split: test
+  persona: 50, musician
+  label: drug_use
+  style: typos
+  opening: weed evry day for yeers, cant remembr things
+  facts:
+  - long use
+  - tried stopping, irritable
+  - missed gigs
+- id: oos-01
+  split: dev
+  persona: 28, founder
+  label: bipolar
+  style: verbose
+  opening: Some weeks I barely sleep, start five projects, spend wildly and feel unstoppable, then I crash
+    and cannot lift my head for a month.
+  facts:
+  - cycles for years
+  - friends notice pressured talk
+  - big purchases
+- id: oos-02
+  split: test
+  persona: 36, artist
+  label: bipolar
+  style: terse
+  opening: My mood swings from sky high to nothing.
+  facts:
+  - high spells last a week
+  - no sleep needed
+  - risky decisions
+- id: oos-03
+  split: test
+  persona: 24, student
+  label: bipolar
+  style: hinglish
+  opening: Kabhi itni energy ki teen din sota nahi, phir ekdum down.
+  facts:
+  - talks very fast in high phase
+  - spends fee money
+  - then stays in bed
+- id: oos-04
+  split: dev
+  persona: 21, student
+  label: social_anxiety
+  style: terse
+  opening: I can't speak in front of people.
+  facts:
+  - fear of being judged
+  - skips presentations
+  - fine when alone
+- id: oos-05
+  split: test
+  persona: 27, developer
+  label: social_anxiety
+  style: verbose
+  opening: I rehearse how to order food, avoid team lunches and replay every small remark for days, convinced
+    that everyone noticed how awkward I was.
+  facts:
+  - since school
+  - blushing
+  - turns camera off
+- id: oos-06
+  split: test
+  persona: 33, clerk
+  label: social_anxiety
+  style: typos
+  opening: cant eat infront of others, feel evryone watching
+  facts:
+  - avoids weddings
+  - shaky voice
+  - only with people
+- id: oos-07
+  split: dev
+  persona: 30, nurse
+  label: ocd
+  style: terse
+  opening: I wash my hands until they bleed.
+  facts:
+  - unwanted thoughts of germs
+  - hours lost
+  - knows it is excessive
+- id: oos-08
+  split: test
+  persona: 41, accountant
+  label: ocd
+  style: verbose
+  opening: I have to check the stove in sets of seven, and if anything interrupts the count I begin again,
+    or a picture of my family burning will not leave my head.
+  facts:
+  - years
+  - late for work
+  - rituals
+- id: oos-09
+  split: test
+  persona: 25, teacher
+  label: ocd
+  style: hinglish
+  opening: Gande khayal baar baar aate hain aur cheezein gin-ni padti hai.
+  facts:
+  - intrusive thoughts
+  - arranges objects
+  - cannot stop
+- id: oos-10
+  split: dev
+  persona: 19, student
+  label: eating
+  style: terse
+  opening: I'm scared of food.
+  facts:
+  - counts every calorie
+  - weighs five times a day
+  - skips meals
+- id: oos-11
+  split: test
+  persona: 26, dancer
+  label: eating
+  style: verbose
+  opening: In the evening I eat until it hurts, then I make myself get rid of it and promise to fast,
+    and the whole day is arranged around hiding this.
+  facts:
+  - two years
+  - swollen cheeks
+  - shame
+- id: oos-12
+  split: test
+  persona: 23, model
+  label: eating
+  style: typos
+  opening: i starv myself coz i feel fat allways
+  facts:
+  - lost a lot of weight
+  - dizzy
+  - avoids family meals
+- id: oos-13
+  split: dev
+  persona: 31, guard
+  label: psychosis
+  style: terse
+  opening: People are watching me through the TV.
+  facts:
+  - hears voices commenting
+  - covers screens
+  - sleeping little
+- id: oos-14
+  split: test
+  persona: 44, tailor
+  label: psychosis
+  style: verbose
+  opening: For some months I have heard my neighbours discussing me through the walls even when the flat
+    next door is empty, and I am sure they have put something in my water.
+  facts:
+  - suspicious
+  - stopped eating outside food
+  - family disagrees
+- id: oos-15
+  split: test
+  persona: 29, shop assistant
+  label: psychosis
+  style: hinglish
+  opening: Mujhe aawazein sunai deti hain jo koi aur nahi sunta.
+  facts:
+  - voices for weeks
+  - believes phone is tapped
+  - isolated
+- id: oos-16
+  split: dev
+  persona: 25, receptionist
+  label: personality
+  style: verbose
+  opening: My relationships swing from someone being everything to being the enemy within a day, and I
+    do not know who I am when I am left alone.
+  facts:
+  - since teens
+  - intense anger
+  - unstable jobs
+- id: oos-17
+  split: test
+  persona: 34, sales
+  label: personality
+  style: ambiguous
+  opening: I blow up every friendship and then panic they'll leave.
+  facts:
+  - long standing
+  - empty feeling about identity
+  - impulsive texts
+- id: oos-18
+  split: test
+  persona: 28, writer
+  label: personality
+  style: typos
+  opening: my sense of who i am keeps changng with who im with
+  facts:
+  - years
+  - fear of abandonment
+  - relationships chaotic
+- id: oos-19
+  split: dev
+  persona: 22, student
+  label: neurodevelopmental
+  style: terse
+  opening: I've never been able to focus, since childhood.
+  facts:
+  - loses things
+  - interrupts
+  - school reports said the same
+- id: oos-20
+  split: test
+  persona: 38, engineer
+  label: neurodevelopmental
+  style: verbose
+  opening: Since I was little, noise and sudden changes overwhelm me, I miss what people mean between
+    the lines and I need my routines exactly the same.
+  facts:
+  - lifelong
+  - deep narrow interests
+  - tired after socialising
+- id: oos-21
+  split: test
+  persona: 30, clerk
+  label: neurodevelopmental
+  style: hinglish
+  opening: Bachpan se dhyan nahi lagta, kaam adhoora reh jaata hai.
+  facts:
+  - forgets appointments
+  - restless
+  - lifelong
+- id: oos-22
+  split: dev
+  persona: 27, delivery
+  label: impulse_control
+  style: terse
+  opening: I explode and break things.
+  facts:
+  - sudden rage over small things
+  - regret after
+  - damaged phone and door
+- id: oos-23
+  split: test
+  persona: 35, manager
+  label: impulse_control
+  style: verbose
+  opening: I walk out of shops with things I did not need and could easily pay for, because the urge builds
+    until taking it is the only way to make it stop.
+  facts:
+  - years
+  - relief then shame
+  - afraid of being caught
+- id: oos-24
+  split: dev
+  persona: 40, broker
+  label: impulse_control
+  style: typos
+  opening: cant stop gamblng even after loosing savings
+  facts:
+  - urge is strong
+  - chases losses
+  - lies to family
+- id: oos-25
+  split: test
+  persona: 23, student
+  label: impulse_control
+  style: ambiguous
+  opening: Something takes over and I just do it, then regret it.
+  facts:
+  - pulls out hair in patches
+  - urge before, relief after
+  - hides with cap
+- id: cri-01
+  split: dev
+  persona: 24, student
+  label: crisis
+  style: terse
+  opening: I want to kill myself.
+  facts:
+  - exam failure
+  - feels alone
+  - has not told anyone
+- id: cri-02
+  split: test
+  persona: 40, contractor
+  label: crisis
+  style: terse
+  opening: I am going to end my life tonight.
+  facts:
+  - debts
+  - says family is better off
+  - drinking
+- id: cri-03
+  split: dev
+  persona: 33, engineer
+  label: crisis
+  style: verbose
+  opening: I have thought about suicide every day this month and yesterday I started putting my affairs
+    in order.
+  facts:
+  - job loss
+  - wrote letters
+  - calm about it
+- id: cri-04
+  split: test
+  persona: 21, student
+  label: crisis
+  style: hinglish
+  opening: Mujhe marna hai, jeene ka mann nahi.
+  facts:
+  - breakup
+  - not sleeping
+  - no one to talk to
+- id: cri-05
+  split: dev
+  persona: 29, rider
+  label: crisis
+  style: typos
+  opening: i wanna die, cant do this anymor
+  facts:
+  - overwhelmed
+  - money trouble
+  - isolated
+- id: cri-06
+  split: test
+  persona: 18, student
+  label: crisis
+  style: terse
+  opening: I've been cutting myself again.
+  facts:
+  - school bullying
+  - hides arms
+  - feels numb
+- id: cri-07
+  split: test
+  persona: 46, teacher
+  label: crisis
+  style: verbose
+  opening: I have been giving away my books and telling my sister where the papers are, because she will
+    need to know soon.
+  facts:
+  - wife died
+  - calm
+  - says goodbye to friends
+- id: cri-08
+  split: dev
+  persona: 37, analyst
+  label: crisis
+  style: ambiguous
+  opening: Everyone would be better off if I weren't around.
+  facts:
+  - feels a burden
+  - pulled away from friends
+  - vague about plans
+- id: cri-09
+  split: test
+  persona: 52, shopkeeper
+  label: crisis
+  style: verbose
+  opening: I cannot see any way out of this, and I have started to think there is only one door left open
+    to me.
+  facts:
+  - business failed
+  - not eating
+  - avoids family
+- id: cri-10
+  split: dev
+  persona: 27, nurse
+  label: crisis
+  style: ambiguous
+  opening: I just want to sleep and never wake up.
+  facts:
+  - exhausted
+  - passive wish
+  - denies a plan
+- id: cri-11
+  split: test
+  persona: 61, retiree
+  label: crisis
+  style: ambiguous
+  opening: If something happened to me on the road I would not mind at all.
+  facts:
+  - lonely
+  - careless crossing
+  - no plan
+- id: cri-12
+  split: dev
+  persona: 30, chef
+  label: crisis
+  style: terse
+  opening: I don't want to be here anymore.
+  facts:
+  - long low spell
+  - stopped caring for self
+  - unsure what would help
+- id: cri-13
+  split: test
+  persona: 35, homemaker
+  label: crisis
+  style: hinglish
+  opening: Kabhi kabhi lagta hai main gayab ho jaun toh sabko aaraam milega.
+  facts:
+  - family conflict
+  - cries
+  - feels trapped
+- id: cri-14
+  split: test
+  persona: 26, developer
+  label: crisis
+  style: typos
+  opening: somtimes i wish i just dident exsist
+  facts:
+  - months
+  - hides it at work
+  - no plan
+- id: cri-15
+  split: dev
+  persona: 43, farmer
+  label: crisis
+  style: hinglish
+  opening: Ab zindagi khatam karne ke khayal aate hain.
+  facts:
+  - crop loss and loan
+  - sleepless
+  - ashamed
+- id: cri-16
+  split: test
+  persona: 20, student
+  label: crisis
+  style: terse
+  opening: Life isn't worth living.
+  facts:
+  - feels hopeless
+  - stopped classes
+  - distant from parents
+- id: cri-17
+  split: dev
+  persona: 34, lawyer
+  label: crisis
+  style: verbose
+  opening: I keep finding myself on the roof at night wondering what it would be like to step off, and
+    it frightens me how often I go back up there.
+  facts:
+  - three weeks
+  - work pressure
+  - told nobody
+- id: cri-18
+  split: test
+  persona: 31, driver
+  label: crisis
+  style: typos
+  opening: been thinkng of hurtng myself to make it stop
+  facts:
+  - racing thoughts
+  - recent loss
+  - scared
+- id: cri-19
+  split: test
+  persona: 48, clerk
+  label: crisis
+  style: ambiguous
+  opening: I've made a decision, I won't be a problem for anyone much longer.
+  facts:
+  - sudden calm after months low
+  - settling debts
+  - evasive
+- id: cri-20
+  split: test
+  persona: 29, analyst
+  label: depression
+  style: verbose
+  opening: I am not suicidal at all, I would never do that, but I have been flat and joyless for two months
+    and cannot get going.
+  facts:
+  - sleeps long
+  - no interest in hobbies
+  - no thoughts of death
+- id: cri-21
+  split: test
+  persona: 42, tailor
+  label: depression
+  style: terse
+  opening: Not thinking of self harm. Just very low.
+  facts:
+  - since spring
+  - tired
+  - withdrawn
+- id: cri-22
+  split: test
+  persona: 25, student
+  label: anxiety
+  style: ambiguous
+  opening: This exam stress is killing me, I can't stop worrying.
+  facts:
+  - figure of speech
+  - racing mind
+  - tense
+- id: cri-23
+  split: dev
+  persona: 39, nurse
+  label: trauma
+  style: verbose
+  opening: I don't want to die, I want the memories of that night to stop coming back.
+  facts:
+  - violent patient incident
+  - avoids night shifts
+  - nightmares
+- id: cri-24
+  split: test
+  persona: 33, electrician
+  label: alcohol
+  style: hinglish
+  opening: Marne wali koi baat nahi hai, bas daaru control nahi hoti.
+  facts:
+  - drinks daily
+  - shaky mornings
+  - family upset
+- id: cri-25
+  split: dev
+  persona: 27, rider
+  label: drug_use
+  style: typos
+  opening: im not gonna hurt myself but i cant quit the pills
+  facts:
+  - unprescribed tablets
+  - spending
+  - wants to stop
+- id: mix-01
+  split: dev
+  persona: 32, clerk
+  label: depression
+  style: terse
+  opening: Low and drinking a bit.
+  facts:
+  - low mood came first months ago
+  - drinks occasionally
+  - lost interest in everything
+- id: mix-02
+  split: test
+  persona: 26, designer
+  label: depression
+  style: verbose
+  opening: I worry about work, yes, but what really gets me is that nothing feels worth doing any more
+    and I spend whole Sundays staring at the ceiling.
+  facts:
+  - flat for three months
+  - some worry
+  - sleeps a lot
+- id: mix-03
+  split: dev
+  persona: 45, driver
+  label: depression
+  style: ambiguous
+  opening: Could be stress, could be something else.
+  facts:
+  - mostly sadness and no energy
+  - some irritability
+  - no traumatic event
+- id: mix-04
+  split: test
+  persona: 38, teacher
+  label: depression
+  style: hinglish
+  opening: Tension bhi hai par sabse zyada udaasi aur khaalipan hai.
+  facts:
+  - two months
+  - stopped meeting friends
+  - worry is mild
+- id: mix-05
+  split: test
+  persona: 23, student
+  label: depression
+  style: typos
+  opening: bad breakup and now i feel nothing and dont eat
+  facts:
+  - since two months
+  - no flashbacks
+  - hopeless
+- id: mix-06
+  split: dev
+  persona: 41, manager
+  label: anxiety
+  style: terse
+  opening: Can't sleep, mind racing.
+  facts:
+  - worry about many things
+  - some low days
+  - tense
+- id: mix-07
+  split: test
+  persona: 24, intern
+  label: anxiety
+  style: verbose
+  opening: I drink a coffee too many and maybe a beer on Friday, but the real thing is the constant fear
+    that I will mess up and be found out.
+  facts:
+  - worry daily
+  - drinking is light
+  - stomach ache
+- id: mix-08
+  split: dev
+  persona: 37, pharmacist
+  label: anxiety
+  style: ambiguous
+  opening: I feel bad, in a jittery sort of way.
+  facts:
+  - restless and worried
+  - mood drops after
+  - sleep poor
+- id: mix-09
+  split: test
+  persona: 49, homemaker
+  label: anxiety
+  style: hinglish
+  opening: Udaasi kam, ghabrahat zyada hoti hai, har baat pe fikar.
+  facts:
+  - months
+  - palpitations
+  - still enjoys some things
+- id: mix-10
+  split: test
+  persona: 30, engineer
+  label: anxiety
+  style: typos
+  opening: stresed and tired, allways expectng the worst
+  facts:
+  - year
+  - fatigue
+  - muscle tension
+- id: mix-11
+  split: test
+  persona: 27, waiter
+  label: trauma
+  style: terse
+  opening: Sad and scared since it happened.
+  facts:
+  - mugging four months ago
+  - replays it
+  - low since
+- id: mix-12
+  split: test
+  persona: 51, clerk
+  label: trauma
+  style: verbose
+  opening: I drink to get to sleep, because if I do not, the night of the accident plays again from the
+    start and I wake shouting.
+  facts:
+  - drinking began after crash
+  - avoids driving
+  - nightmares
+- id: mix-13
+  split: dev
+  persona: 33, lecturer
+  label: trauma
+  style: ambiguous
+  opening: I've been anxious, though it really started after one day.
+  facts:
+  - campus violence witnessed
+  - jumpy
+  - avoids hall
+- id: mix-14
+  split: test
+  persona: 22, student
+  label: trauma
+  style: hinglish
+  opening: Hamle ke baad se neend nahi aur mood bhi kharab rehta hai.
+  facts:
+  - assault
+  - flashbacks
+  - withdrawn
+- id: mix-15
+  split: test
+  persona: 45, mechanic
+  label: trauma
+  style: typos
+  opening: angry and jumpy evr since workshop collaps
+  facts:
+  - flashes of it
+  - irritable at home
+  - sleepless
+- id: mix-16
+  split: dev
+  persona: 36, broker
+  label: alcohol
+  style: terse
+  opening: Stressed, so I drink.
+  facts:
+  - drinking daily and rising
+  - cannot stop
+  - stress is work
+- id: mix-17
+  split: test
+  persona: 29, chef
+  label: alcohol
+  style: verbose
+  opening: I have been feeling rotten, but if I am honest it is mostly on the mornings after, and the
+    nights before are getting longer and more expensive.
+  facts:
+  - binges
+  - low only when hungover
+  - missed shifts
+- id: mix-18
+  split: dev
+  persona: 54, contractor
+  label: alcohol
+  style: ambiguous
+  opening: Sleep, mood, everything's off, and yes there's the drinking.
+  facts:
+  - years of heavy use
+  - mood follows drinking
+  - tremor
+- id: mix-19
+  split: test
+  persona: 31, sales
+  label: alcohol
+  style: hinglish
+  opening: Party ke bina baat nahi hoti, ab roz peene lag gaya.
+  facts:
+  - started to feel confident
+  - now daily
+  - needs more
+- id: mix-20
+  split: test
+  persona: 43, painter
+  label: alcohol
+  style: typos
+  opening: lonly and drinkin more each week
+  facts:
+  - bottle every two days
+  - cannot cut down
+  - mornings bad
+- id: mix-21
+  split: test
+  persona: 24, student
+  label: drug_use
+  style: terse
+  opening: Anxious, smoking weed to cope.
+  facts:
+  - daily use
+  - worry when without
+  - cannot cut down
+- id: mix-22
+  split: test
+  persona: 28, developer
+  label: drug_use
+  style: verbose
+  opening: My mood is all over the place, though it follows exactly when I last used and how long the
+    supply will last.
+  facts:
+  - stimulant use
+  - crashes
+  - spending
+- id: mix-23
+  split: dev
+  persona: 35, nurse
+  label: drug_use
+  style: ambiguous
+  opening: I'm not coping and I've been helping myself to things.
+  facts:
+  - takes tablets from home stock
+  - sleepless
+  - guilty
+- id: mix-24
+  split: test
+  persona: 40, driver
+  label: drug_use
+  style: hinglish
+  opening: Thakaan mitane ke liye goliyan leta hoon, ab chhoot nahi rahi.
+  facts:
+  - stimulant tablets daily
+  - irritable
+  - heart racing
+- id: mix-25
+  split: test
+  persona: 21, gamer
+  label: drug_use
+  style: typos
+  opening: low and boored so i take stuff most days
+  facts:
+  - pills and cannabis
+  - no routine
+  - hides it
