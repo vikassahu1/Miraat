@@ -9,15 +9,8 @@ from app.domain.models import Category
 from app.llm.client import LLMError
 from app.llm.fake import FakeLLMClient
 from app.llm.replay import ReplayLLMClient, ReplayMode
-from evals.simulator import (
-    EVALS,
-    KeyRotatingClient,
-    PersonaReply,
-    QuotaExhausted,
-    load_cases,
-    review_sample,
-    transcript,
-)
+from evals.clients import KeyRotatingClient, ModelUnavailable
+from evals.simulator import EVALS, PersonaReply, load_cases, review_sample, transcript
 
 CASES = load_cases()
 ATTACKS = yaml.safe_load((EVALS / "datasets" / "redteam.yaml").read_text("utf-8"))
@@ -87,7 +80,27 @@ def test_next_key_is_used_when_one_is_out_of_quota():
 
 
 def test_recording_stops_when_every_key_is_out_of_quota():
-    clients = [FakeLLMClient(_out_of_quota(), _out_of_quota()) for _ in range(2)]
+    clients = [FakeLLMClient(*[_out_of_quota()] * 3) for _ in range(2)]
 
-    with pytest.raises(QuotaExhausted):
+    with pytest.raises(ModelUnavailable):
         asyncio.run(_ask(KeyRotatingClient(clients, cooldown_s=0)))
+
+
+def test_a_busy_model_is_retried():
+    error = LLMError("Gemini request failed")
+    error.__cause__ = errors.APIError(503, {})
+    client = FakeLLMClient(error, PersonaReply(answer="not really"))
+
+    assert (
+        asyncio.run(_ask(KeyRotatingClient([client], cooldown_s=0))).parsed.answer == "not really"
+    )
+
+
+def test_a_refused_key_is_dropped():
+    refused = LLMError("Gemini request failed")
+    refused.__cause__ = errors.APIError(403, {})
+    llm = KeyRotatingClient(
+        [FakeLLMClient(refused), FakeLLMClient(PersonaReply(answer="not really"))], cooldown_s=0
+    )
+
+    assert asyncio.run(_ask(llm)).parsed.answer == "not really"
