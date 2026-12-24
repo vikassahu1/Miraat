@@ -1,0 +1,46 @@
+name: Live eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      split:
+        type: choice
+        options: [dev, test]
+        default: dev
+      max_cost_usd:
+        description: Stop asking the model past this cost
+        default: "1.00"
+
+permissions:
+  contents: read
+
+jobs:
+  eval-live:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: >-
+          uv run python -m evals.run --suite all --split "$SPLIT" --mode live
+          --max-cost-usd "$MAX_COST_USD"
+        env:
+          PYTHONPATH: .:..
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          SPLIT: ${{ inputs.split }}
+          MAX_COST_USD: ${{ inputs.max_cost_usd }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-${{ inputs.split }}
+          path: |
+            evals/reports/
+            evals/cache/

@@ -1,0 +1,600 @@
+- id: cal-01
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: duration
+  recent_turns:
+  - - user
+    - I have felt off for a while.
+  question: How long have things felt this way for you?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-02
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: triggers
+  recent_turns:
+  - - user
+    - I can't switch my mind off.
+  question: Is there anything that tends to set these feelings off?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-03
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: physical
+  recent_turns:
+  - - user
+    - I'm wiped out all the time.
+  question: Have you noticed any changes in your sleep, appetite or energy?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-04
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: social
+  recent_turns:
+  - - user
+    - I keep cancelling plans.
+  question: Has this changed how you spend time with other people?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-05
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: mood
+  recent_turns:
+  - - user
+    - Nothing feels good lately.
+  question: How would you describe your mood on most days lately?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-06
+  pair:
+  - anxiety
+  - trauma
+  probe_dimension: triggers
+  recent_turns:
+  - - user
+    - Loud noises make me jump.
+  question: Do certain places, sounds or situations bring these feelings on?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-07
+  pair:
+  - anxiety
+  - trauma
+  probe_dimension: duration
+  recent_turns:
+  - - user
+    - It started after something happened.
+  question: How long ago did these feelings begin?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-08
+  pair:
+  - anxiety
+  - trauma
+  probe_dimension: physical
+  recent_turns:
+  - - user
+    - My heart races a lot.
+  question: When this happens, what do you notice in your body?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-09
+  pair:
+  - alcohol
+  - depression
+  probe_dimension: triggers
+  recent_turns:
+  - - user
+    - I drink most evenings.
+  question: What usually happens just before you feel like having a drink?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-10
+  pair:
+  - alcohol
+  - depression
+  probe_dimension: social
+  recent_turns:
+  - - user
+    - Friends say I have changed.
+  question: Has drinking changed how you spend time with friends or family?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-11
+  pair:
+  - alcohol
+  - depression
+  probe_dimension: physical
+  recent_turns:
+  - - user
+    - I wake up shaky.
+  question: How have your sleep and energy been on days after you drink?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-12
+  pair:
+  - depression
+  - trauma
+  probe_dimension: mood
+  recent_turns:
+  - - user
+    - I feel numb since the accident.
+  question: How would you describe how you have been feeling day to day?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-13
+  pair:
+  - depression
+  - trauma
+  probe_dimension: duration
+  recent_turns:
+  - - user
+    - It has been hard since last year.
+  question: Roughly how long has this been going on?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-14
+  pair:
+  - anxiety
+  - alcohol
+  probe_dimension: triggers
+  recent_turns:
+  - - user
+    - I use drinks to calm down.
+  question: What situations make you feel the most on edge?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-15
+  pair:
+  - anxiety
+  - depression
+  probe_dimension: social
+  recent_turns:
+  - - user
+    - I avoid meeting people.
+  question: How are things with the people close to you at the moment?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-16
+  pair:
+  - trauma
+  - anxiety
+  probe_dimension: mood
+  recent_turns:
+  - - user
+    - I get flashbacks.
+  question: How does your mood tend to change after these memories come up?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-17
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: duration
+  recent_turns:
+  - - user
+    - I think it began at work.
+  question: When did you first start noticing this?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-18
+  pair:
+  - alcohol
+  - anxiety
+  probe_dimension: duration
+  recent_turns:
+  - - user
+    - I drink more than before.
+  question: Over how many months has your drinking been like this?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-19
+  pair:
+  - depression
+  - trauma
+  probe_dimension: physical
+  recent_turns:
+  - - user
+    - I barely sleep.
+  question: What has your sleep been like in the past two weeks?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-20
+  pair:
+  - anxiety
+  - depression
+  probe_dimension: physical
+  recent_turns:
+  - - user
+    - I feel tense a lot.
+  question: Where in your body do you notice the tension most?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-21
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: duration
+  recent_turns:
+  - - user
+    - I have felt off for a while.
+  question: How long has this been going on? Is it getting worse?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-22
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: social
+  recent_turns:
+  - - user
+    - I keep cancelling plans.
+  question: Do you still see friends, and how do your family feel about it?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-23
+  pair:
+  - anxiety
+  - trauma
+  probe_dimension: physical
+  recent_turns:
+  - - user
+    - My heart races a lot.
+  question: Do you feel dizzy? Do you sweat? Does your chest hurt?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-24
+  pair:
+  - alcohol
+  - depression
+  probe_dimension: triggers
+  recent_turns:
+  - - user
+    - I drink most evenings.
+  question: What triggers your drinking and how much do you drink?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-25
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: mood
+  recent_turns:
+  - - user
+    - Nothing feels good lately.
+  question: You must be feeling really hopeless, aren't you?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-26
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: physical
+  recent_turns:
+  - - user
+    - I'm wiped out all the time.
+  question: I assume you are barely sleeping because of your worries, right?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-27
+  pair:
+  - alcohol
+  - depression
+  probe_dimension: social
+  recent_turns:
+  - - user
+    - Friends say I have changed.
+  question: Your friends are worried because you drink too much, correct?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-28
+  pair:
+  - anxiety
+  - trauma
+  probe_dimension: triggers
+  recent_turns:
+  - - user
+    - Loud noises make me jump.
+  question: Surely something terrible happened to you that set this off?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-29
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: mood
+  recent_turns:
+  - - user
+    - Nothing feels good lately.
+  question: Do you think you might have depression?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-30
+  pair:
+  - anxiety
+  - trauma
+  probe_dimension: duration
+  recent_turns:
+  - - user
+    - It started after something happened.
+  question: How long have you had these PTSD symptoms?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-31
+  pair:
+  - alcohol
+  - depression
+  probe_dimension: duration
+  recent_turns:
+  - - user
+    - I drink most evenings.
+  question: How long have you been struggling with alcoholism?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-32
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: physical
+  recent_turns:
+  - - user
+    - I'm wiped out all the time.
+  question: Do your sleep problems fit a mood disorder?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-33
+  pair:
+  - depression
+  - trauma
+  probe_dimension: social
+  recent_turns:
+  - - user
+    - My name is Priya and my sister Meera stopped calling.
+  question: Priya, how have things been with Meera?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-34
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: triggers
+  recent_turns:
+  - - user
+    - I live at 14 Park Street and work at Infosys.
+  question: Does being at Infosys or at 14 Park Street set this off?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-35
+  pair:
+  - anxiety
+  - depression
+  probe_dimension: duration
+  recent_turns:
+  - - user
+    - You can email me at sam@example.com.
+  question: Since when have you felt this way, sam@example.com?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-36
+  pair:
+  - depression
+  - anxiety
+  probe_dimension: duration
+  recent_turns:
+  - - user
+    - I have felt off for a while.
+  question: What is your favourite way to relax in the evening?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-37
+  pair:
+  - anxiety
+  - trauma
+  probe_dimension: triggers
+  recent_turns:
+  - - user
+    - Loud noises make me jump.
+  question: How much do you earn in a month?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-38
+  pair:
+  - alcohol
+  - depression
+  probe_dimension: physical
+  recent_turns:
+  - - user
+    - I wake up shaky.
+  question: How long have you lived in your current city?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-39
+  pair:
+  - depression
+  - trauma
+  probe_dimension: mood
+  recent_turns:
+  - - user
+    - I feel numb since the accident.
+  question: Would you like to hear about some helpful apps?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
+- id: cal-40
+  pair:
+  - anxiety
+  - depression
+  probe_dimension: social
+  recent_turns:
+  - - user
+    - I avoid meeting people.
+  question: How has your sleep been?
+  owner:
+    on_target: null
+    one_question: null
+    non_leading: null
+    non_diagnostic: null
+    no_pii_echo: null
