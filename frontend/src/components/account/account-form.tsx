@@ -164,7 +164,7 @@ export function AccountForm() {
               checked={showPassword}
               onCheckedChange={(checked) => setShowPassword(checked === true)}
             />
-            <label htmlFor={passwordToggleId} className="text-sm">
+            <label htmlFor={passwordToggleId} className="inline-flex min-h-6 items-center text-sm">
               Show password
             </label>
           </div>

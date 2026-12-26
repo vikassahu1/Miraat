@@ -6,9 +6,8 @@ from app.domain.models import Category
 from app.domain.policy import ProbeDimension, ProbeTarget
 from app.domain.question import fallback_question
 from app.llm.client import CallStats, LLMOutputInvalid
-from app.llm.fake import FakeLLMClient
+from app.llm.fake import WRITTEN_QUESTION, FakeLLMClient
 from app.llm.schemas import QuestionDraft, RiskAssessment, TurnEvidence
-from tests.api.conftest import WRITTEN_QUESTION
 
 DEPRESSED = "I have felt sad and worthless for weeks."
 TWO_SIDED = "I am sad and anxious."

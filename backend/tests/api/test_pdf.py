@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from tests.api.conftest import WRITTEN_REFLECTION
+from app.llm.fake import WRITTEN_REFLECTION
 from tests.api.test_flow import (
     DEPRESSED,
     answer_all,

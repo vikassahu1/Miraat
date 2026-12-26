@@ -69,5 +69,5 @@ async def stream_events(session: Session = Depends(owned_session)) -> StreamingR
     return StreamingResponse(
         _stream(session.id, subscriber),
         media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )
