@@ -6,7 +6,12 @@ import { InlineError } from "@/components/inline-error";
 import { Button } from "@/components/ui/button";
 import { useStartSession } from "@/lib/api/queries";
 
-export function StartCheckIn() {
+type StartCheckInProps = {
+  label?: string;
+  variant?: "default" | "outline";
+};
+
+export function StartCheckIn({ label = "Start a private check-in", variant }: StartCheckInProps) {
   const router = useRouter();
   const startSession = useStartSession();
 
@@ -14,8 +19,8 @@ export function StartCheckIn() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Button size="lg" onClick={start} disabled={startSession.isPending}>
-        {startSession.isPending ? "Starting..." : "Start a private check-in"}
+      <Button size="lg" variant={variant} onClick={start} disabled={startSession.isPending}>
+        {startSession.isPending ? "Starting..." : label}
       </Button>
       {startSession.isError && <InlineError onRetry={start} />}
     </div>

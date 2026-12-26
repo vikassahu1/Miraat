@@ -31,6 +31,33 @@ const HELPLINES = [
   },
 ];
 
+const RESULT_ID = "0b6f7f5e-6c0d-4a53-8a3c-5d6f1a7e9c22";
+const STEM = "Over the last 2 weeks, how often have you been bothered by any of the following problems?";
+const OPTIONS = [
+  { label: "Not at all", score: 0 },
+  { label: "Several days", score: 1 },
+  { label: "More than half the days", score: 2 },
+  { label: "Nearly every day", score: 3 },
+];
+export const PHQ9_ITEMS = [
+  "Little interest or pleasure in doing things",
+  "Feeling down, depressed, or hopeless",
+  "Trouble falling or staying asleep, or sleeping too much",
+  "Feeling tired or having little energy",
+  "Poor appetite or overeating",
+  "Feeling bad about yourself—or that you are a failure or have let yourself or your family down",
+  "Trouble concentrating on things, such as reading the newspaper or watching television",
+  "Moving or speaking so slowly that other people could have noticed? Or the opposite—being so fidgety or restless that you have been moving around a lot more than usual",
+  "Thoughts that you would be better off dead or of hurting yourself in some way",
+];
+const BANDS = [
+  { max: 4, label: "minimal" },
+  { max: 9, label: "mild" },
+  { max: 14, label: "moderate" },
+  { max: 19, label: "moderately severe" },
+  { max: 27, label: "severe" },
+];
+
 export type Reply = {
   message: string;
   state: "refine" | "instrument" | "crisis" | "out_of_scope";
@@ -38,7 +65,10 @@ export type Reply = {
 };
 
 type Options = {
-  state?: "consent" | "intake";
+  state?: "consent" | "intake" | "instrument";
+  /** Answers already saved, by item id. */
+  answers?: Record<string, number>;
+  signedIn?: boolean;
   /** What the server answers to each turn, in order. */
   replies?: Reply[];
   /** How many turn requests fail before one is accepted. */
@@ -59,11 +89,15 @@ export async function mockApi(page: Page, options: Options = {}) {
     result_id: null,
   };
   const turnKeys: (string | undefined)[] = [];
+  const answers = { ...options.answers };
+  const requests: string[] = [];
+  let result: Record<string, unknown> | null = null;
 
-  await page.route("**/api/**", async (route) => {
+  await page.context().route("**/api/**", async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
     const method = request.method();
+    requests.push(`${method} ${pathname}`);
 
     if (pathname === "/api/helplines") {
       return route.fulfill({ json: HELPLINES });
@@ -116,14 +150,74 @@ export async function mockApi(page: Page, options: Options = {}) {
         },
       });
     }
+    if (pathname === `/api/sessions/${SESSION_ID}/questionnaire`) {
+      return route.fulfill({
+        json: {
+          instrument_id: "phq9",
+          version: "1.0.0",
+          name: "Patient Health Questionnaire-9 (PHQ-9)",
+          stem: STEM,
+          items: PHQ9_ITEMS.map((text, index) => ({
+            id: String(index + 1),
+            text,
+            options: OPTIONS,
+            answer: answers[String(index + 1)] ?? null,
+          })),
+        },
+      });
+    }
+    const answerMatch = pathname.match(/\/questionnaire\/items\/(\d+)$/);
+    if (answerMatch && method === "PUT") {
+      answers[answerMatch[1]] = request.postDataJSON().value;
+      return route.fulfill({ status: 204 });
+    }
+    if (pathname === `/api/sessions/${SESSION_ID}/questionnaire/submit`) {
+      const score = Object.values(answers).reduce((sum, value) => sum + value, 0);
+      const flagged = (answers["9"] ?? 0) > 0;
+      result = {
+        id: RESULT_ID,
+        instrument_id: "phq9",
+        instrument_name: "Patient Health Questionnaire-9 (PHQ-9)",
+        score,
+        max_score: 27,
+        band: BANDS.find(({ max }) => score <= max)?.label,
+        sections: [
+          { heading: "Your score", body: `PHQ-9: ${score} out of 27.` },
+          { heading: "What this means", body: "Your answers fall in this range for depression symptoms." },
+          { heading: "Suggested next steps", body: "Talk to a doctor if this worries you." },
+          { heading: "About this result", body: "This is a screening result, not a clinical assessment." },
+        ],
+        safety_flags: flagged ? ["self_harm_thoughts"] : [],
+        helplines: flagged ? HELPLINES : [],
+        created_at: "2026-12-26T10:00:00Z",
+      };
+      Object.assign(session, { state: "report", result_id: RESULT_ID });
+      return route.fulfill({ json: result });
+    }
+    if (pathname === `/api/results/${RESULT_ID}/pdf`) {
+      return route.fulfill({
+        body: "%PDF-1.4",
+        contentType: "application/pdf",
+        headers: { "content-disposition": 'attachment; filename="miraat-report.pdf"' },
+      });
+    }
+    if (pathname === `/api/results/${RESULT_ID}`) {
+      return result
+        ? route.fulfill({ json: result })
+        : route.fulfill({ status: 404, json: { detail: "Result not found" } });
+    }
+    if (pathname === `/api/me/results/${RESULT_ID}` && method === "DELETE") {
+      result = null;
+      return route.fulfill({ status: 204 });
+    }
     if (pathname === "/api/auth/me") {
       return route.fulfill({
-        json: { authenticated: false, email: null },
+        json: { authenticated: options.signedIn ?? false, email: null },
         headers: { "set-cookie": "miraat_csrf=test-token; Path=/" },
       });
     }
     return route.fulfill({ status: 404, json: { detail: "not mocked" } });
   });
 
-  return { turnKeys };
+  return { turnKeys, answers, requests };
 }
