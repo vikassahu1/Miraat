@@ -16,7 +16,7 @@ import { useResult, type ResultView } from "@/lib/api/queries";
 // The score card and the safety panel show these already.
 const SHOWN_ELSEWHERE = new Set(["Your score", "If you need help now"]);
 
-function Result({ result }: { result: ResultView }) {
+export function Result({ result }: { result: ResultView }) {
   const needsAcknowledgement = result.safety_flags.length > 0;
   const [acknowledged, setAcknowledged] = useState(false);
 

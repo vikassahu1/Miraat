@@ -58,6 +58,9 @@ const BANDS = [
   { max: 27, label: "severe" },
 ];
 
+export const WRONG_PASSWORD = "wrong-password-1";
+export const TAKEN_EMAIL = "taken@example.com";
+
 export type Reply = {
   message: string;
   state: "refine" | "instrument" | "crisis" | "out_of_scope";
@@ -92,6 +95,7 @@ export async function mockApi(page: Page, options: Options = {}) {
   const answers = { ...options.answers };
   const requests: string[] = [];
   let result: Record<string, unknown> | null = null;
+  let account: string | null = options.signedIn ? "me@example.com" : null;
 
   await page.context().route("**/api/**", async (route) => {
     const request = route.request();
@@ -210,9 +214,52 @@ export async function mockApi(page: Page, options: Options = {}) {
       result = null;
       return route.fulfill({ status: 204 });
     }
+    if (pathname === "/api/auth/signup" || pathname === "/api/auth/login") {
+      const { email, password } = request.postDataJSON();
+      if (password === WRONG_PASSWORD) {
+        return route.fulfill({ status: 401, json: { detail: "Email or password is incorrect" } });
+      }
+      if (pathname.endsWith("signup") && email === TAKEN_EMAIL) {
+        return route.fulfill({ status: 409, json: { detail: "An account with this email already exists" } });
+      }
+      account = email;
+      return route.fulfill({
+        status: pathname.endsWith("signup") ? 201 : 200,
+        json: { authenticated: true, email },
+      });
+    }
+    if (pathname === "/api/auth/logout") {
+      account = null;
+      return route.fulfill({ status: 204 });
+    }
+    if (pathname.startsWith("/api/me") && !account) {
+      return route.fulfill({ status: 401, json: { detail: "Sign in first" } });
+    }
+    if (pathname === "/api/me/results") {
+      return route.fulfill({
+        json: result
+          ? [
+              {
+                id: RESULT_ID,
+                instrument_id: result.instrument_id,
+                instrument_version: "1.0.0",
+                score: result.score,
+                band: result.band,
+                safety_flags: result.safety_flags,
+                created_at: result.created_at,
+              },
+            ]
+          : [],
+      });
+    }
+    if (pathname === "/api/me" && method === "DELETE") {
+      account = null;
+      result = null;
+      return route.fulfill({ status: 204 });
+    }
     if (pathname === "/api/auth/me") {
       return route.fulfill({
-        json: { authenticated: options.signedIn ?? false, email: null },
+        json: { authenticated: account !== null, email: account },
         headers: { "set-cookie": "miraat_csrf=test-token; Path=/" },
       });
     }
