@@ -90,5 +90,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm e2e
       - run: pnpm gen:api
       - run: git diff --exit-code src/lib/api/schema.ts

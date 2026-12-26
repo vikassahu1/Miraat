@@ -48,6 +48,12 @@ async function errorMessage(response: Response): Promise<string> {
   return "Something went wrong. Try again.";
 }
 
+/** A first visit has no CSRF cookie yet; this endpoint sets the session and CSRF cookies. */
+async function fetchCsrfToken(): Promise<string | undefined> {
+  await fetch("/api/auth/me", { credentials: "same-origin" });
+  return readCookie(CSRF_COOKIE);
+}
+
 export async function apiFetch<T = void>(path: ApiPath, options: ApiOptions = {}): Promise<T> {
   const { method = "GET", params = {}, body, headers = {} } = options;
   const requestHeaders = new Headers(headers);
@@ -55,8 +61,9 @@ export async function apiFetch<T = void>(path: ApiPath, options: ApiOptions = {}
   if (body !== undefined) {
     requestHeaders.set("Content-Type", "application/json");
   }
-  const token = readCookie(CSRF_COOKIE);
-  if (token && UNSAFE_METHODS.has(method)) {
+  const unsafe = UNSAFE_METHODS.has(method);
+  const token = readCookie(CSRF_COOKIE) ?? (unsafe ? await fetchCsrfToken() : undefined);
+  if (token && unsafe) {
     requestHeaders.set(CSRF_HEADER, token);
   }
 

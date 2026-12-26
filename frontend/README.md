@@ -5,6 +5,7 @@ pnpm install
 pnpm dev            # http://localhost:3000, proxies /api to the backend
 pnpm gen:api        # after backend/openapi.json changes
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm e2e            # needs a build and Google Chrome; the API is mocked
 ```
 
 | Variable | Use |

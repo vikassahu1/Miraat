@@ -25,6 +25,22 @@ test("a POST carries the CSRF header", async () => {
   expect(sentHeaders().get("X-CSRF-Token")).toBe("token-123");
 });
 
+test("a first POST gets the CSRF cookie before it is sent", async () => {
+  const cookies = { cookie: "" };
+  vi.stubGlobal("document", cookies);
+  fetchMock.mockImplementation(async (url) => {
+    if (url === "/api/auth/me") {
+      cookies.cookie = "miraat_csrf=fresh-token";
+    }
+    return Response.json({});
+  });
+
+  await apiFetch("/api/sessions", { method: "POST" });
+
+  expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["/api/auth/me", "/api/sessions"]);
+  expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get("X-CSRF-Token")).toBe("fresh-token");
+});
+
 test("a GET does not carry the CSRF header", async () => {
   await apiFetch("/api/sessions/current");
 
