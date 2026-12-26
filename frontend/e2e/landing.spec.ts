@@ -33,6 +33,20 @@ test("the example score follows the published ranges", async ({ page }) => {
   }
 });
 
+test("the score is right when the slider moves before the page's code loads", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  await page.getByRole("slider").fill("20");
+  release();
+
+  await expect(page.getByText("A score of 20 is in the severe range.")).toBeVisible();
+});
+
 test("the phone menu opens a page and closes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Menu" }).click();

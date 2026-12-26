@@ -77,6 +77,10 @@ test("every page shows a focus ring on the first Tab stop", async ({ page }) => 
   for (const pageCase of PAGES) {
     await open(page, pageCase);
     await page.keyboard.press("Tab");
+    // The questionnaire focuses its first answer, so Tab can leave the page before it wraps round.
+    if (await page.evaluate(() => document.activeElement === document.body)) {
+      await page.keyboard.press("Tab");
+    }
 
     const outline = await page.evaluate(() => {
       const style = getComputedStyle(document.activeElement as Element);

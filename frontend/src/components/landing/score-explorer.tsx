@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 const MAX_SCORE = 27;
 // The published PHQ-9 ranges, as in backend/app/instruments/data/phq9.yaml.
@@ -15,8 +15,16 @@ const BANDS = [
 
 export function ScoreExplorer() {
   const sliderId = useId();
+  const sliderRef = useRef<HTMLInputElement>(null);
   const [score, setScore] = useState(8);
   const band = BANDS.findLast(({ min }) => score >= min) ?? BANDS[0];
+
+  // The slider can be moved before the page's code has loaded.
+  useEffect(() => {
+    if (sliderRef.current) {
+      setScore(Number(sliderRef.current.value));
+    }
+  }, []);
 
   return (
     <div className="flex flex-col gap-8">
@@ -29,6 +37,7 @@ export function ScoreExplorer() {
           Move the slider to try a PHQ-9 score
         </label>
         <input
+          ref={sliderRef}
           id={sliderId}
           type="range"
           min={0}
