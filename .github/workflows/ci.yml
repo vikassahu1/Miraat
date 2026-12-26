@@ -100,7 +100,6 @@ jobs:
       run:
         working-directory: frontend
     env:
-      DATABASE_URL: sqlite:///${{ runner.temp }}/miraat-e2e.db
       ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
       GEMINI_API_KEY: unused
       LLM_MODE: fake
@@ -127,6 +126,8 @@ jobs:
       - run: pnpm build
       - run: pnpm e2e:stack
       - name: Lighthouse
+        env:
+          DATABASE_URL: sqlite:///${{ runner.temp }}/miraat-lighthouse.db
         run: |
           (cd ../backend && PYTHONPATH=. uv run python ../scripts/create_tables.py)
           (cd ../backend && uv run uvicorn app.main:create_app --factory --port 8000 &)
