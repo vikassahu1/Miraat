@@ -9,6 +9,9 @@ export type Helpline = components["schemas"]["Helpline"];
 export type Category = components["schemas"]["Category"];
 export type TurnInput = components["schemas"]["TurnInput"];
 export type TurnOutput = components["schemas"]["TurnOutput"];
+export type Questionnaire = components["schemas"]["QuestionnaireView"];
+export type QuestionnaireItem = components["schemas"]["ItemView"];
+export type ResultView = components["schemas"]["ResultView"];
 
 const CURRENT_SESSION_KEY = ["sessions", "current"] as const;
 
@@ -73,5 +76,71 @@ export function useSendTurn(onStage: (stage: Stage | null) => void) {
     },
     // Returned so the turn stays pending until the new transcript has arrived.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CURRENT_SESSION_KEY }),
+  });
+}
+
+export function useQuestionnaire(sessionId: string | undefined) {
+  return useQuery({
+    queryKey: ["questionnaire", sessionId],
+    queryFn: () =>
+      apiFetch<Questionnaire>("/api/sessions/{session_id}/questionnaire", {
+        params: { session_id: sessionId ?? "" },
+      }),
+    enabled: sessionId !== undefined,
+    staleTime: Infinity,
+  });
+}
+
+export function useSaveAnswer(sessionId: string) {
+  return useMutation({
+    mutationFn: ({ itemId, value }: { itemId: string; value: number }) =>
+      apiFetch("/api/sessions/{session_id}/questionnaire/items/{item_id}", {
+        method: "PUT",
+        params: { session_id: sessionId, item_id: itemId },
+        body: { value },
+      }),
+  });
+}
+
+export function useSubmitQuestionnaire(sessionId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<ResultView>("/api/sessions/{session_id}/questionnaire/submit", {
+        method: "POST",
+        params: { session_id: sessionId },
+      }),
+    onSuccess: async (result) => {
+      queryClient.setQueryData(["results", result.id], result);
+      await queryClient.invalidateQueries({ queryKey: CURRENT_SESSION_KEY });
+    },
+  });
+}
+
+export function useResult(resultId: string | null) {
+  return useQuery({
+    queryKey: ["results", resultId],
+    queryFn: () =>
+      apiFetch<ResultView>("/api/results/{result_id}", { params: { result_id: resultId ?? "" } }),
+    enabled: resultId !== null,
+  });
+}
+
+export function useAccount() {
+  return useQuery({
+    queryKey: ["account"],
+    queryFn: () => apiFetch<components["schemas"]["AccountStatus"]>("/api/auth/me"),
+  });
+}
+
+export function useDeleteResult() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (resultId: string) =>
+      apiFetch("/api/me/results/{result_id}", {
+        method: "DELETE",
+        params: { result_id: resultId },
+      }),
+    onSuccess: (_, resultId) => queryClient.removeQueries({ queryKey: ["results", resultId] }),
   });
 }

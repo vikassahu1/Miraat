@@ -2,7 +2,11 @@ import { expect, test } from "@playwright/test";
 
 import { mockApi } from "./api-mock";
 
-const PAGES = ["/", "/start", "/help", "/about", "/check-in"];
+const STATES: Record<string, "intake" | "instrument"> = {
+  "/check-in": "intake",
+  "/check-in/questionnaire": "instrument",
+};
+const PAGES = ["/", "/start", "/help", "/about", "/check-in", "/check-in/questionnaire"];
 
 for (const [name, width, height] of [
   ["phone", 360, 740],
@@ -13,7 +17,7 @@ for (const [name, width, height] of [
 
     for (const path of PAGES) {
       test(`${path} does not scroll sideways`, async ({ page }) => {
-        await mockApi(page, { state: path === "/check-in" ? "intake" : "consent" });
+        await mockApi(page, { state: STATES[path] ?? "consent" });
         await page.goto(path);
         await page.getByRole("heading", { level: 1 }).waitFor({ state: "attached" });
 
