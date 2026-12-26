@@ -28,7 +28,7 @@ test("two turns lead to the questionnaire", async ({ page }) => {
 
   await send(page, "I have been feeling low");
   await expect(page.getByRole("log")).toContainText(QUESTION.message);
-  await expect(page.getByText("Clarifying (1 of up to 6)")).toBeVisible();
+  await expect(page.getByText("Follow-ups (1 of up to 6)")).toBeVisible();
   await page.getByRole("button", { name: "Why this question?" }).click();
   await expect(page.getByText("which standard questionnaire fits")).toBeVisible();
 

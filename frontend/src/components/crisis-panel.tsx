@@ -37,7 +37,7 @@ export function CrisisPanel() {
 
   return (
     <div className="mx-auto flex w-full max-w-prose flex-col gap-6">
-      <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-semibold outline-none">
+      <h1 ref={headingRef} tabIndex={-1} className="text-4xl font-medium outline-none">
         You deserve support right now
       </h1>
       {session.isPending && <Skeleton className="h-24 w-full" />}

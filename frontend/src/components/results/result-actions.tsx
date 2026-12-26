@@ -33,7 +33,7 @@ export function ResultActions({ result }: { result: ResultView }) {
 
   return (
     <section aria-labelledby="actions-heading" className="flex flex-col gap-4">
-      <h2 id="actions-heading" className="text-2xl font-semibold">
+      <h2 id="actions-heading" className="text-2xl font-medium">
         What you can do with this
       </h2>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">

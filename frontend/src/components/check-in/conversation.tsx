@@ -80,15 +80,15 @@ export function Conversation({ session }: { session: SessionView }) {
       <StageProgress session={session} />
 
       {session.state === "intake" && messages.length === 0 && (
-        <div className="flex flex-col gap-3">
-          <p className="text-2xl font-semibold">How have you been feeling lately?</p>
-          <p className="text-muted-foreground">Write as much or as little as you like.</p>
+        <div className="flex flex-col gap-4 py-6">
+          <p className="text-4xl text-balance sm:text-5xl">How have you been feeling lately?</p>
+          <p className="text-lg text-muted-foreground">Write as much or as little as you like.</p>
           <ul aria-label="Ways to start" className="flex flex-col items-start gap-2">
             {STARTERS.map((starter) => (
               <li key={starter}>
                 <Button
                   variant="outline"
-                  className="h-auto min-h-10 py-2 text-left whitespace-normal"
+                  className="h-auto min-h-12 rounded-xl px-5 py-2.5 text-left text-base whitespace-normal"
                   onClick={() => write(starter)}
                 >
                   {starter}

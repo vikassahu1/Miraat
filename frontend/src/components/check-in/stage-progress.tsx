@@ -2,7 +2,7 @@ import { cn } from "cn";
 
 import type { SessionView } from "@/lib/api/queries";
 
-const STAGES = ["Understanding", "Clarifying", "Questionnaire", "Results"];
+const STAGES = ["Your words", "Follow-ups", "Questionnaire", "Result"];
 
 const CURRENT: Partial<Record<SessionView["state"], number>> = {
   intake: 0,
@@ -20,16 +20,15 @@ export function StageProgress({ session }: { session: SessionView }) {
   const asked = Math.min(session.turns_used, session.max_turns);
 
   return (
-    <ol aria-label="Progress" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <ol aria-label="Progress" className="flex flex-wrap gap-x-1.5 gap-y-2 text-xs sm:gap-x-2 sm:text-sm">
       {STAGES.map((stage, index) => (
         <li
           key={stage}
           aria-current={index === current ? "step" : undefined}
           className={cn(
-            "border-b-2 pb-1",
-            index === current
-              ? "border-primary font-semibold"
-              : "border-transparent text-muted-foreground",
+            "grow border-t-4 pt-2 transition-colors",
+            index <= current ? "border-primary" : "border-border",
+            index === current ? "font-semibold" : "text-muted-foreground",
           )}
         >
           {stage}

@@ -47,13 +47,14 @@ export function Composer({ value, disabled, onChange, onSend }: ComposerProps) {
         maxLength={MAX_INPUT_CHARS}
         disabled={disabled}
         placeholder="Write in your own words"
-        className="max-h-40"
+        className="max-h-40 min-h-20 rounded-xl bg-card px-4 py-3 md:text-base"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={sendOnEnter}
       />
       <div className="flex items-center justify-between gap-3">
         <p id={hintId} className="text-sm text-muted-foreground">
-          {value.length} of {MAX_INPUT_CHARS}. Shift and Enter for a new line.
+          {value.length} of {MAX_INPUT_CHARS}.{" "}
+          <span className="pointer-coarse:hidden">Shift and Enter for a new line.</span>
         </p>
         <Button type="submit" disabled={disabled || !text}>
           Send

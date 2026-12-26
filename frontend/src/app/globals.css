@@ -5,7 +5,7 @@
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --spacing: 0.25rem;
 
@@ -25,12 +25,19 @@
   --text-3xl: 1.875rem;
   --text-3xl--line-height: 1.25;
   --text-4xl: 2.25rem;
-  --text-4xl--line-height: 1.2;
+  --text-4xl--line-height: 1.15;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1.08;
+  --text-6xl: 4rem;
+  --text-6xl--line-height: 1.04;
+  --text-7xl: 5.25rem;
+  --text-7xl--line-height: 1;
 
   --radius-sm: 0.5rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
 
   --default-transition-duration: 150ms;
   --duration-fast: 150ms;
@@ -58,44 +65,62 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--primary);
+  --color-dawn: var(--dawn);
+  --color-lake: var(--lake);
+  --color-lake-foreground: var(--lake-foreground);
+  --color-lake-muted: var(--lake-muted);
+  --color-maple: var(--maple);
+  --color-sky: var(--sky);
+  --color-ink: var(--ink);
   --color-band-low: var(--band-low);
   --color-band-mid: var(--band-mid);
   --color-band-high: var(--band-high);
 }
 
-/* Stone neutrals with one deep teal accent. */
+/* Colours come from the lake photo: peach sky, blue mountain, maple red. */
 :root {
   color-scheme: light dark;
-  --background: oklch(0.985 0.001 106);
-  --foreground: oklch(0.216 0.006 56);
+  --background: oklch(0.992 0.004 60);
+  --foreground: oklch(0.27 0.045 264);
   --card: oklch(1 0 0);
-  --primary: oklch(0.45 0.075 195);
-  --primary-foreground: oklch(0.985 0.001 106);
-  --muted: oklch(0.955 0.003 56);
-  --muted-foreground: oklch(0.444 0.011 74);
+  --primary: oklch(0.38 0.08 264);
+  --primary-foreground: oklch(0.985 0.006 60);
+  --muted: oklch(0.96 0.014 58);
+  --muted-foreground: oklch(0.46 0.035 264);
   --destructive: oklch(0.5 0.19 27);
-  --border: oklch(0.89 0.004 56);
-  --input: oklch(0.64 0.01 58);
-  --band-low: oklch(0.93 0.004 56);
-  --band-mid: oklch(0.92 0.09 85);
-  --band-high: oklch(0.89 0.06 15);
+  --border: oklch(0.89 0.018 58);
+  --input: oklch(0.63 0.03 264);
+  --dawn: oklch(0.925 0.042 58);
+  --lake: oklch(0.32 0.062 264);
+  --lake-foreground: oklch(0.97 0.012 60);
+  --lake-muted: oklch(0.86 0.035 58);
+  --maple: oklch(0.56 0.15 42);
+  /* The photo stays light in dark mode, so these two do not change. */
+  --sky: #f4e2cd;
+  --ink: oklch(0.25 0.045 264);
+  --band-low: oklch(0.93 0.02 230);
+  --band-mid: oklch(0.91 0.075 75);
+  --band-high: oklch(0.88 0.07 28);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.18 0.004 56);
-    --foreground: oklch(0.96 0.002 106);
-    --card: oklch(0.22 0.005 56);
-    --primary: oklch(0.79 0.09 190);
-    --primary-foreground: oklch(0.2 0.03 195);
-    --muted: oklch(0.27 0.006 56);
-    --muted-foreground: oklch(0.73 0.01 58);
-    --destructive: oklch(0.72 0.17 22);
-    --border: oklch(0.32 0.007 56);
-    --input: oklch(0.55 0.012 58);
-    --band-low: oklch(0.32 0.007 56);
-    --band-mid: oklch(0.4 0.08 75);
-    --band-high: oklch(0.38 0.1 15);
+    --background: oklch(0.19 0.025 264);
+    --foreground: oklch(0.95 0.012 60);
+    --card: oklch(0.235 0.03 264);
+    --primary: oklch(0.85 0.065 55);
+    --primary-foreground: oklch(0.23 0.04 264);
+    --muted: oklch(0.27 0.032 264);
+    --muted-foreground: oklch(0.77 0.022 60);
+    --destructive: oklch(0.74 0.15 25);
+    --border: oklch(0.34 0.035 264);
+    --input: oklch(0.57 0.035 264);
+    --dawn: oklch(0.28 0.035 320);
+    --lake: oklch(0.25 0.05 264);
+    --maple: oklch(0.76 0.12 50);
+    --band-low: oklch(0.34 0.035 240);
+    --band-mid: oklch(0.41 0.075 65);
+    --band-high: oklch(0.39 0.1 22);
   }
 }
 
@@ -106,12 +131,53 @@
   body {
     @apply bg-background text-foreground font-sans;
   }
+  h1,
+  h2 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+}
+
+/* A sample message arrives, one after the other. */
+@utility animate-arrive {
+  animation: arrive 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* Photos move slightly inside their frame while the page scrolls. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1.12) translateY(-4%);
+  }
+  to {
+    transform: scale(1.12) translateY(4%);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

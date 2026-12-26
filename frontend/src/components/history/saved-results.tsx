@@ -52,8 +52,8 @@ export function SavedResults({ results, failed, onRetry }: SavedResultsProps) {
   }
   if (results.length === 0) {
     return (
-      <div className="flex flex-col gap-3 rounded-lg border bg-card p-6">
-        <h2 className="text-xl font-semibold">Nothing saved yet</h2>
+      <div className="flex flex-col gap-3 rounded-2xl bg-dawn p-8">
+        <h2 className="text-2xl font-medium">Nothing saved yet</h2>
         <p>
           A result shows here only if you save it to your account. Finish a check-in, then choose
           Save to an account.
@@ -67,13 +67,13 @@ export function SavedResults({ results, failed, onRetry }: SavedResultsProps) {
 
   return (
     <>
-      <ul aria-label="Saved results" className="flex flex-col divide-y rounded-lg border bg-card">
+      <ul aria-label="Saved results" className="flex flex-col divide-y rounded-xl border bg-card">
         {results.map((result) => {
           const name = INSTRUMENT_NAMES[result.instrument_id] ?? result.instrument_id;
           return (
             <li
               key={result.id}
-              className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between"
+              className="flex flex-col gap-3 p-5 md:flex-row md:items-center md:justify-between"
             >
               <div className="md:grid md:grid-cols-3 md:gap-6">
                 <p className="font-semibold md:w-32">{formatDate(result.created_at)}</p>

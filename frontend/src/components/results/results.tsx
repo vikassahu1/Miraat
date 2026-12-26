@@ -39,7 +39,7 @@ export function Result({ result }: { result: ResultView }) {
             .filter(({ heading }) => !SHOWN_ELSEWHERE.has(heading))
             .map(({ heading, body }) => (
               <section key={heading} className="flex flex-col gap-2">
-                <h2 className="text-2xl font-semibold">{heading}</h2>
+                <h2 className="text-2xl font-medium">{heading}</h2>
                 <p className="text-lg whitespace-pre-line">{body}</p>
               </section>
             ))}
@@ -67,7 +67,7 @@ export function Results() {
   if (result.error instanceof ApiError && result.error.status === 404) {
     return (
       <div className="flex max-w-prose flex-col gap-4">
-        <h1 className="text-3xl font-semibold">This result is no longer here</h1>
+        <h1 className="text-4xl font-normal sm:text-5xl">This result is no longer here</h1>
         <p className="text-lg">It may have been deleted. You can start a new check-in.</p>
         <StartCheckIn />
       </div>

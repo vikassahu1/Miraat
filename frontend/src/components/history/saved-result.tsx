@@ -17,7 +17,7 @@ export function SavedResult({ id }: { id: string }) {
   if (result.error instanceof ApiError && result.error.status === 404) {
     return (
       <div className="flex max-w-prose flex-col gap-4">
-        <h1 className="text-3xl font-semibold">This result is no longer here</h1>
+        <h1 className="text-4xl font-normal sm:text-5xl">This result is no longer here</h1>
         <Link href="/history" className="text-primary underline underline-offset-4">
           Back to your saved results
         </Link>

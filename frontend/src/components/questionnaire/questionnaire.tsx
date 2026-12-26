@@ -87,7 +87,7 @@ function Flow({ sessionId, questionnaire }: { sessionId: string; questionnaire: 
         </>
       ) : (
         <>
-          <h2 className="text-2xl font-semibold">Check your answers</h2>
+          <h2 className="text-4xl font-normal sm:text-5xl">Check your answers</h2>
           <p className="text-muted-foreground">{stem}</p>
           <ReviewList items={items} answers={answers} onChange={setPosition} />
           {submit.isError && (
