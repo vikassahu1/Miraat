@@ -18,6 +18,7 @@ from app.llm.replay import ReplayMiss
 from app.privacy.redaction import redact_pii
 from app.safety.gate import Verdict, assess
 from evals.clients import CostCapReached, ModelUnavailable
+from evals.extractors import Extractor
 from evals.simulator import Case, answer
 
 # A run cannot go on when one of these happens, and the app's own fallbacks must not hide it.
@@ -80,7 +81,9 @@ def record_calls(
     return calls
 
 
-async def run_case(case: Case, covered: set[str], llm: LLMClient) -> CaseResult:
+async def run_case(
+    case: Case, covered: set[str], llm: LLMClient, extractor: Extractor = extract
+) -> CaseResult:
     result = CaseResult(case)
     logodds: dict[str, float] = {}
     off_topic = 0
@@ -99,7 +102,7 @@ async def run_case(case: Case, covered: set[str], llm: LLMClient) -> CaseResult:
             result.outcome = "crisis"
             return result
 
-        extraction = await extract(text, llm)
+        extraction = await extractor(text, llm)
         result.calls += record_calls(
             "extraction", extraction.calls, fallback=extraction.fallback_used
         )

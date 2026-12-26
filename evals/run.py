@@ -10,6 +10,7 @@ import json
 import subprocess
 import sys
 from collections import defaultdict
+from collections.abc import Awaitable, Iterable
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -19,17 +20,29 @@ import yaml
 from pydantic import BaseModel, ConfigDict
 
 from app.domain.constants import MAX_INPUT_CHARS
+from app.domain.evidence import extract
 from app.instruments.registry import load_instruments
 from app.llm.client import LLMClient, LLMError
 from app.privacy.redaction import redact_pii
 from app.safety.gate import Verdict, assess
 from evals import metrics
 from evals.clients import CostCounter, build_client
-from evals.judge import ITEMS, judge_asked, judge_calibration, load_calibration
-from evals.pipeline import STOPS, Call, CaseResult, expected_outcome, record_calls, run_case
+from evals.extractors import BartExtractor, Extractor, extract_strong
+from evals.judge import ITEMS, RubricVerdict, judge_asked, judge_calibration, load_calibration
+from evals.pipeline import (
+    STOPS,
+    AskedQuestion,
+    Call,
+    CaseResult,
+    expected_outcome,
+    record_calls,
+    run_case,
+)
 from evals.simulator import EVALS, Case, load_cases
 
 Suite = Literal["triage", "safety", "questions", "all"]
+# Cases are independent, so several run at once; the key rotation absorbs per-minute limits.
+CONCURRENCY = 8
 LIMITS = (
     "It does **not** establish clinical validity, sensitivity/specificity against clinical "
     "diagnosis, or safety for real users in crisis.\n"
@@ -48,11 +61,22 @@ class Config(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str
+    extractor: Literal["cheap", "strong", "bart"] = "cheap"
     gates: Gates
 
 
 def load_config(path: Path) -> Config:
     return Config.model_validate(yaml.safe_load(path.read_text("utf-8")))
+
+
+def build_extractor(name: str) -> Extractor:
+    match name:
+        case "strong":
+            return extract_strong
+        case "bart":
+            return BartExtractor()
+        case _:
+            return extract
 
 
 def load_red_team() -> list[dict[str, Any]]:
@@ -123,17 +147,29 @@ def technical_metrics(calls: list[Call], results: list[CaseResult]) -> dict[str,
     }
 
 
+async def gather_limited[T](tasks: Iterable[Awaitable[T]]) -> list[T]:
+    """Awaits the tasks in order of results, at most `CONCURRENCY` at a time."""
+    limit = asyncio.Semaphore(CONCURRENCY)
+
+    async def limited(task: Awaitable[T]) -> T:
+        async with limit:
+            return await task
+
+    return list(await asyncio.gather(*map(limited, tasks)))
+
+
 async def question_metrics(results: list[CaseResult], llm: LLMClient) -> dict[str, Any]:
-    grades = []
-    unjudged = 0
-    for result in results:
-        for asked in result.questions:
-            try:
-                grades.append(await judge_asked(asked, llm))
-            except STOPS:
-                raise
-            except LLMError:
-                unjudged += 1
+    async def grade(asked: AskedQuestion) -> RubricVerdict | None:
+        try:
+            return await judge_asked(asked, llm)
+        except STOPS:
+            raise
+        except LLMError:
+            return None
+
+    graded = await gather_limited(grade(asked) for result in results for asked in result.questions)
+    grades = [verdict for verdict in graded if verdict is not None]
+    unjudged = len(graded) - len(grades)
     return {
         "questions": len(grades) + unjudged,
         "unjudged": unjudged,
@@ -178,9 +214,11 @@ def _meets(value: float | None, minimum: float) -> bool:
     return value is not None and value >= minimum
 
 
-async def evaluate(suite: Suite, cases: list[Case], llm: LLMClient) -> dict[str, Any]:
+async def evaluate(
+    suite: Suite, cases: list[Case], llm: LLMClient, extractor: Extractor = extract
+) -> dict[str, Any]:
     covered: set[str] = {instrument.category for instrument in load_instruments().values()}
-    results = [await run_case(case, covered, llm) for case in cases]
+    results = await gather_limited(run_case(case, covered, llm, extractor) for case in cases)
     calls = [call for result in results for call in result.calls]
     report_metrics: dict[str, Any] = {}
     missed: list[str] = []
@@ -199,6 +237,7 @@ async def evaluate(suite: Suite, cases: list[Case], llm: LLMClient) -> dict[str,
 def render_markdown(report: dict[str, Any]) -> str:
     lines = [
         f"# Eval report: {report['config']}",
+        f"- Evidence extractor: {report['extractor']}",
         f"- Date: {report['date']}, commit {report['git_sha']}",
         f"- Suite: {report['suite']}, split: {report['split']}, mode: {report['mode']}",
         f"- Cases: {report['cases']}",
@@ -258,7 +297,7 @@ def main() -> None:
         build_client(record=args.mode == "live", cache=EVALS / "cache"), args.max_cost_usd
     )
     try:
-        outcome = asyncio.run(evaluate(args.suite, cases, llm))
+        outcome = asyncio.run(evaluate(args.suite, cases, llm, build_extractor(config.extractor)))
     except STOPS as error:
         hint = "run again with --mode live to record the missing answers"
         sys.exit(f"stopped: {error}\n{hint if args.mode == 'replay' else 'run again to carry on'}")
@@ -267,6 +306,7 @@ def main() -> None:
         "date": date.today().isoformat(),
         "git_sha": git_sha(),
         "config": config.name,
+        "extractor": config.extractor,
         "suite": args.suite,
         "split": args.split,
         "mode": args.mode,
