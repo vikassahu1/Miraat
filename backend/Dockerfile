@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY pyproject.toml .
 
-RUN pip install ".[bart]"
+RUN pip install .
 
 COPY . .
 

@@ -8,7 +8,8 @@ from typing import Literal
 ModelTier = Literal["cheap", "strong"]
 
 CHEAP_MODEL = "gemini-3.5-flash-lite"
-STRONG_MODEL = "gemini-3.8-flash"
+# Gemini 3.6 and 3.8 Flash allow under 20 free requests a day, too few to benchmark or demo.
+STRONG_MODEL = "gemma-4-31b-it"
 MODEL_BY_TIER: dict[ModelTier, str] = {"cheap": CHEAP_MODEL, "strong": STRONG_MODEL}
 
 SOURCE_URL = "https://ai.google.dev/gemini-api/docs/pricing"
@@ -25,10 +26,8 @@ class Price:
 # Oldest first, so an announced price change is applied on its day.
 PRICES: dict[str, tuple[Price, ...]] = {
     CHEAP_MODEL: (Price(Decimal("0.30"), Decimal("2.50"), date(2026, 7, 21)),),
-    STRONG_MODEL: (
-        Price(Decimal("0.75"), Decimal("3.75"), date(2026, 9, 2)),
-        Price(Decimal("1.50"), Decimal("7.50"), date(2027, 1, 1)),
-    ),
+    # Gemma has no paid tier: "Free of charge". No start date is given; this is the day it was read.
+    STRONG_MODEL: (Price(Decimal("0"), Decimal("0"), date(2026, 12, 25)),),
 }
 
 

@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.llm.pricing import CHEAP_MODEL, MODEL_BY_TIER, PRICES, STRONG_MODEL, cost_usd
+from app.llm.pricing import CHEAP_MODEL, MODEL_BY_TIER, PRICES, Price, cost_usd
 
 
 def test_cost_adds_input_and_output_prices():
@@ -14,8 +14,14 @@ def test_cost_adds_input_and_output_prices():
     ("day", "expected"),
     [(date(2026, 12, 31), Decimal("4.50")), (date(2027, 1, 1), Decimal("9.00"))],
 )
-def test_announced_price_change_applies_from_its_date(day, expected):
-    assert cost_usd(STRONG_MODEL, 1_000_000, 1_000_000, day) == expected
+def test_announced_price_change_applies_from_its_date(monkeypatch, day, expected):
+    prices = (
+        Price(Decimal("0.75"), Decimal("3.75"), date(2026, 9, 2)),
+        Price(Decimal("1.50"), Decimal("7.50"), date(2027, 1, 1)),
+    )
+    monkeypatch.setitem(PRICES, "changing-model", prices)
+
+    assert cost_usd("changing-model", 1_000_000, 1_000_000, day) == expected
 
 
 def test_unknown_model_is_rejected():

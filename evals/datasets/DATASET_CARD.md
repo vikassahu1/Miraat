@@ -42,8 +42,8 @@ uv run python -m evals.simulator                                        # from c
 uv run --env-file ../.env python -m evals.simulator --mode record        # asks the model
 ```
 
-Recording needs `GEMINI_API_KEY`; `GEMINI_API_KEY_2` and `GEMINI_API_KEY_3` are used when the first is out of quota.
-When both are, it stops, and a later run carries on.
+Recording needs `GEMINI_API_KEY`; `GEMINI_API_KEY_2` to `GEMINI_API_KEY_5` are used when the first is out of quota.
+When all are, it stops, and a later run carries on.
 
 After editing a sampled case or the prompt, record again.
 
