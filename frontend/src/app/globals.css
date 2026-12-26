@@ -1,0 +1,120 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --spacing: 0.25rem;
+
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.3;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 1.25;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 1.2;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  --default-transition-duration: 150ms;
+  --duration-fast: 150ms;
+  --duration-slow: 250ms;
+
+  --container-prose: 68ch;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--primary);
+  --color-band-low: var(--band-low);
+  --color-band-mid: var(--band-mid);
+  --color-band-high: var(--band-high);
+}
+
+/* Stone neutrals with one deep teal accent. */
+:root {
+  color-scheme: light dark;
+  --background: oklch(0.985 0.001 106);
+  --foreground: oklch(0.216 0.006 56);
+  --card: oklch(1 0 0);
+  --primary: oklch(0.45 0.075 195);
+  --primary-foreground: oklch(0.985 0.001 106);
+  --muted: oklch(0.955 0.003 56);
+  --muted-foreground: oklch(0.444 0.011 74);
+  --destructive: oklch(0.5 0.19 27);
+  --border: oklch(0.89 0.004 56);
+  --input: oklch(0.64 0.01 58);
+  --band-low: oklch(0.93 0.004 56);
+  --band-mid: oklch(0.92 0.09 85);
+  --band-high: oklch(0.89 0.06 15);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.18 0.004 56);
+    --foreground: oklch(0.96 0.002 106);
+    --card: oklch(0.22 0.005 56);
+    --primary: oklch(0.79 0.09 190);
+    --primary-foreground: oklch(0.2 0.03 195);
+    --muted: oklch(0.27 0.006 56);
+    --muted-foreground: oklch(0.73 0.01 58);
+    --destructive: oklch(0.72 0.17 22);
+    --border: oklch(0.32 0.007 56);
+    --input: oklch(0.55 0.012 58);
+    --band-low: oklch(0.32 0.007 56);
+    --band-mid: oklch(0.4 0.08 75);
+    --band-high: oklch(0.38 0.1 15);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
