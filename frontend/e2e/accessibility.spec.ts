@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { mockApi } from "./api-mock";
 
-const PAGES = ["/", "/start", "/help", "/about"];
+const PAGES = ["/", "/start", "/help", "/about", "/account", "/history"];
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`${colorScheme} mode`, () => {

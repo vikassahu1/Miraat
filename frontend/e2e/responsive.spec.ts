@@ -6,7 +6,7 @@ const STATES: Record<string, "intake" | "instrument"> = {
   "/check-in": "intake",
   "/check-in/questionnaire": "instrument",
 };
-const PAGES = ["/", "/start", "/help", "/about", "/check-in", "/check-in/questionnaire"];
+const PAGES = ["/", "/start", "/help", "/about", "/check-in", "/check-in/questionnaire", "/account", "/history"];
 
 for (const [name, width, height] of [
   ["phone", 360, 740],

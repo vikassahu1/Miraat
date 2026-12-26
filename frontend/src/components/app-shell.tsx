@@ -29,6 +29,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/about" className="inline-flex min-h-6 items-center underline underline-offset-4">
             How it works
           </Link>
+          <Link href="/account" className="inline-flex min-h-6 items-center underline underline-offset-4">
+            Account
+          </Link>
         </nav>
         <p>Miraat is a screening tool. It does not diagnose.</p>
       </footer>

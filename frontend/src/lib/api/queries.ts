@@ -12,8 +12,11 @@ export type TurnOutput = components["schemas"]["TurnOutput"];
 export type Questionnaire = components["schemas"]["QuestionnaireView"];
 export type QuestionnaireItem = components["schemas"]["ItemView"];
 export type ResultView = components["schemas"]["ResultView"];
+export type ResultSummary = components["schemas"]["ResultSummary"];
+export type Credentials = components["schemas"]["LoginRequest"];
 
 const CURRENT_SESSION_KEY = ["sessions", "current"] as const;
+const SAVED_RESULTS_KEY = ["me", "results"] as const;
 
 export function useCurrentSession() {
   return useQuery({
@@ -141,6 +144,54 @@ export function useDeleteResult() {
         method: "DELETE",
         params: { result_id: resultId },
       }),
-    onSuccess: (_, resultId) => queryClient.removeQueries({ queryKey: ["results", resultId] }),
+    onSuccess: async (_, resultId) => {
+      queryClient.removeQueries({ queryKey: ["results", resultId] });
+      await queryClient.invalidateQueries({ queryKey: SAVED_RESULTS_KEY });
+    },
+  });
+}
+
+export function useSignUp() {
+  return useAuthMutation("/api/auth/signup");
+}
+
+export function useSignIn() {
+  return useAuthMutation("/api/auth/login");
+}
+
+function useAuthMutation(path: "/api/auth/signup" | "/api/auth/login") {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (credentials: Credentials) =>
+      apiFetch<components["schemas"]["AccountStatus"]>(path, {
+        method: "POST",
+        body: credentials,
+      }),
+    // The session is carried over to the account, so everything cached may have changed.
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+}
+
+export function useSignOut() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiFetch("/api/auth/logout", { method: "POST" }),
+    onSuccess: () => queryClient.clear(),
+  });
+}
+
+export function useSavedResults(enabled: boolean) {
+  return useQuery({
+    queryKey: SAVED_RESULTS_KEY,
+    queryFn: () => apiFetch<ResultSummary[]>("/api/me/results"),
+    enabled,
+  });
+}
+
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiFetch("/api/me", { method: "DELETE" }),
+    onSuccess: () => queryClient.clear(),
   });
 }
