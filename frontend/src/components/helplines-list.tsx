@@ -16,7 +16,7 @@ const REGIONS: { value: Helpline["region"]; label: string }[] = [
 // The API has no emergency flag, so this entry is found by name.
 const EMERGENCY_NAME = "Emergency services";
 
-function emergencyFirst(helplines: Helpline[]): Helpline[] {
+export function emergencyFirst(helplines: Helpline[]): Helpline[] {
   return [...helplines].sort(
     (a, b) => Number(b.name === EMERGENCY_NAME) - Number(a.name === EMERGENCY_NAME),
   );

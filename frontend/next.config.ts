@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Compressing would hold back the stage events that the proxy streams. The host compresses.
+  compress: false,
   turbopack: {
     rules: {
       "*.css": {
