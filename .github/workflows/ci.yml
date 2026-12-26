@@ -93,3 +93,46 @@ jobs:
       - run: pnpm e2e
       - run: pnpm gen:api
       - run: git diff --exit-code src/lib/api/schema.ts
+
+  e2e-stack:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+      GEMINI_API_KEY: unused
+      LLM_MODE: fake
+      LANGFUSE_PUBLIC_KEY: ""
+      LANGFUSE_SECRET_KEY: ""
+      SENTRY_DSN: ""
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+        working-directory: backend
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm e2e:stack
+      - name: Lighthouse
+        env:
+          DATABASE_URL: sqlite:///${{ runner.temp }}/miraat-lighthouse.db
+        run: |
+          (cd ../backend && PYTHONPATH=. uv run python ../scripts/create_tables.py)
+          (cd ../backend && uv run uvicorn app.main:create_app --factory --port 8000 &)
+          pnpm start --port 3100 &
+          for url in http://localhost:8000/api/helplines http://localhost:3100; do
+            for _ in $(seq 60); do curl -sf "$url" > /dev/null && break; sleep 1; done
+          done
+          pnpm lighthouse

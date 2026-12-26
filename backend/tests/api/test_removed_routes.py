@@ -2,6 +2,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 REMOVED_ROUTES = [
+    ("GET", "/"),
+    ("GET", "/about"),
+    ("GET", "/helplines"),
+    ("GET", "/static/css/style.css"),
     ("GET", "/assessment"),
     ("GET", "/chatbot"),
     ("GET", "/test-history"),

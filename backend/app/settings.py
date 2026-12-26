@@ -15,6 +15,8 @@ class Settings(BaseSettings):
 
     database_url: SecretStr
     gemini_api_key: SecretStr
+    # "fake" answers with keywords instead of calling Gemini, for browser tests.
+    llm_mode: Literal["gemini", "fake"] = "gemini"
     encryption_key: SecretStr
     # Comma-separated, newest first. Replaces encryption_key once v2 storage is gone.
     encryption_keys: SecretStr | None = None

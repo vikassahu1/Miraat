@@ -15,6 +15,8 @@ def events(app):
 
 def stages(response):
     assert response.headers["content-type"].startswith("text/event-stream")
+    # Keeps proxies from compressing the stream, which would hold the events back.
+    assert "no-transform" in response.headers["cache-control"]
     return [
         line.removeprefix("event: ")
         for line in response.text.splitlines()

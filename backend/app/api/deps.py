@@ -9,6 +9,7 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from app.instruments.registry import Instrument, load_instruments
 from app.llm.client import LLMClient
+from app.llm.fake import KeywordLLM
 from app.llm.gemini import GeminiClient
 from app.persistence import repositories
 from app.persistence.crypto import Crypto
@@ -36,7 +37,12 @@ def get_instruments() -> dict[str, Instrument]:
 
 @lru_cache
 def get_llm_client() -> LLMClient:
-    return GeminiClient(get_settings().gemini_api_key.get_secret_value())
+    settings = get_settings()
+    if settings.llm_mode == "fake":
+        if settings.app_env == "production":
+            raise RuntimeError("LLM_MODE=fake is not allowed in production")
+        return KeywordLLM()
+    return GeminiClient(settings.gemini_api_key.get_secret_value())
 
 
 def verify_csrf(request: Request) -> None:

@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "gen:api": "openapi-typescript ../backend/openapi.json -o src/lib/api/schema.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:stack": "playwright test --config playwright.stack.config.ts",
+    "lighthouse": "node lighthouse/prepare-session.mjs && lhci autorun --config lighthouse/lighthouserc.cjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
