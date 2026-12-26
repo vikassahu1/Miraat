@@ -1,16 +1,7 @@
 import type { Page } from "@playwright/test";
 
 const SESSION_ID = "6f1f3e0e-3b0a-4f6e-9a55-2f4a6d0c1b11";
-
-const SESSION = {
-  id: SESSION_ID,
-  state: "consent",
-  turns_used: 0,
-  max_turns: 6,
-  turns: [],
-  choices: [],
-  result_id: null,
-};
+const MAX_TURNS = 6;
 
 const HELPLINES = [
   {
@@ -40,23 +31,90 @@ const HELPLINES = [
   },
 ];
 
-/** Answers the API calls these pages make, so the tests need no backend. */
-export async function mockApi(page: Page) {
+export type Reply = {
+  message: string;
+  state: "refine" | "instrument" | "crisis" | "out_of_scope";
+  choices?: string[];
+};
+
+type Options = {
+  state?: "consent" | "intake";
+  /** What the server answers to each turn, in order. */
+  replies?: Reply[];
+  /** How many turn requests fail before one is accepted. */
+  failures?: number;
+};
+
+/** Answers the API calls these pages make, keeping one session, so the tests need no backend. */
+export async function mockApi(page: Page, options: Options = {}) {
+  const { replies = [] } = options;
+  let failures = options.failures ?? 0;
+  const session = {
+    id: SESSION_ID,
+    state: options.state ?? ("consent" as string),
+    turns_used: 0,
+    max_turns: MAX_TURNS,
+    turns: [] as { role: string; content: string }[],
+    choices: [] as string[],
+    result_id: null,
+  };
+  const turnKeys: (string | undefined)[] = [];
+
   await page.route("**/api/**", async (route) => {
-    const { pathname } = new URL(route.request().url());
-    const method = route.request().method();
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    const method = request.method();
 
     if (pathname === "/api/helplines") {
       return route.fulfill({ json: HELPLINES });
     }
     if (pathname === "/api/sessions" && method === "POST") {
-      return route.fulfill({ status: 201, json: SESSION });
+      Object.assign(session, { state: "consent", turns_used: 0, turns: [], choices: [] });
+      return route.fulfill({ status: 201, json: session });
     }
     if (pathname === "/api/sessions/current") {
-      return route.fulfill({ json: SESSION });
+      return route.fulfill({ json: session });
     }
     if (pathname === `/api/sessions/${SESSION_ID}/consent`) {
-      return route.fulfill({ json: { ...SESSION, state: "intake" } });
+      session.state = "intake";
+      return route.fulfill({ json: session });
+    }
+    if (pathname === `/api/sessions/${SESSION_ID}/events`) {
+      return route.fulfill({
+        contentType: "text/event-stream",
+        body: "event: safety\ndata: {}\n\nevent: done\ndata: {}\n\n",
+      });
+    }
+    if (pathname === `/api/sessions/${SESSION_ID}/turns`) {
+      turnKeys.push(request.headers()["idempotency-key"]);
+      if (failures > 0) {
+        failures -= 1;
+        return route.fulfill({ status: 500, json: { detail: "boom" } });
+      }
+      const reply = replies.shift();
+      if (!reply) {
+        return route.fulfill({ status: 500, json: { detail: "no reply left" } });
+      }
+      const { text, choice } = request.postDataJSON();
+      if (text) {
+        session.turns.push({ role: "user", content: text });
+        session.turns_used += 1;
+      }
+      session.turns.push({ role: "assistant", content: reply.message });
+      session.state = reply.state;
+      session.choices = choice ? [] : (reply.choices ?? []);
+      return route.fulfill({
+        json: {
+          assistant_message: reply.message,
+          state: session.state,
+          turns_used: session.turns_used,
+          max_turns: MAX_TURNS,
+          resources_banner: false,
+          helplines: reply.state === "crisis" ? HELPLINES : [],
+          choices: session.choices,
+          degraded: false,
+        },
+      });
     }
     if (pathname === "/api/auth/me") {
       return route.fulfill({
@@ -66,4 +124,6 @@ export async function mockApi(page: Page) {
     }
     return route.fulfill({ status: 404, json: { detail: "not mocked" } });
   });
+
+  return { turnKeys };
 }

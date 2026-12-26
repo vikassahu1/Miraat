@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { mockApi } from "./api-mock";
 
-const PAGES = ["/", "/start", "/help", "/about"];
+const PAGES = ["/", "/start", "/help", "/about", "/check-in"];
 
 for (const [name, width, height] of [
   ["phone", 360, 740],
@@ -13,9 +13,9 @@ for (const [name, width, height] of [
 
     for (const path of PAGES) {
       test(`${path} does not scroll sideways`, async ({ page }) => {
-        await mockApi(page);
+        await mockApi(page, { state: path === "/check-in" ? "intake" : "consent" });
         await page.goto(path);
-        await page.getByRole("heading", { level: 1 }).waitFor();
+        await page.getByRole("heading", { level: 1 }).waitFor({ state: "attached" });
 
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
