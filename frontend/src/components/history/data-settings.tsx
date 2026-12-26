@@ -23,7 +23,7 @@ export function DataSettings() {
 
   return (
     <section aria-labelledby="data-heading" className="flex flex-col gap-4">
-      <h2 id="data-heading" className="text-2xl font-semibold">
+      <h2 id="data-heading" className="text-2xl font-medium">
         Your data
       </h2>
       <div className="flex flex-col gap-3 sm:flex-row">

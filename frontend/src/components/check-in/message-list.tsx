@@ -10,10 +10,10 @@ export function MessageList({ messages }: { messages: Message[] }) {
           <li
             key={index}
             className={cn(
-              "max-w-[85%] rounded-lg px-4 py-3 whitespace-pre-wrap break-words",
+              "max-w-[85%] rounded-xl px-5 py-3 text-lg whitespace-pre-wrap break-words",
               role === "user"
                 ? "self-end bg-primary text-primary-foreground"
-                : "self-start border bg-card",
+                : "self-start bg-dawn",
             )}
           >
             <span className="sr-only">{role === "user" ? "You: " : "Miraat: "}</span>

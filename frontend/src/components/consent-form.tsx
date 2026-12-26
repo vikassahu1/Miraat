@@ -70,13 +70,13 @@ export function ConsentForm() {
 
   return (
     <div className="flex max-w-prose flex-col gap-8">
-      <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-semibold outline-none">
+      <h1 ref={headingRef} tabIndex={-1} className="text-4xl font-normal sm:text-5xl outline-none">
         Before you start
       </h1>
 
       {SECTIONS.map(({ title, points }) => (
         <section key={title} className="flex flex-col gap-2">
-          <h2 className="text-xl font-semibold">{title}</h2>
+          <h2 className="text-2xl font-medium">{title}</h2>
           <ul className="list-disc space-y-1 pl-5 text-lg">
             {points.map((point) => (
               <li key={point}>{point}</li>

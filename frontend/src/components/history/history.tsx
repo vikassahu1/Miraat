@@ -28,7 +28,7 @@ export function History() {
   if (!signedIn) {
     return (
       <div className="flex max-w-prose flex-col gap-4">
-        <h1 className="text-3xl font-semibold">Your saved results</h1>
+        <h1 className="text-4xl font-normal sm:text-5xl">Your saved results</h1>
         <p className="text-lg">Sign in to see the results you saved.</p>
         <Button size="lg" asChild className="self-start">
           <Link href="/account">Sign in or create an account</Link>
@@ -39,7 +39,7 @@ export function History() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-      <h1 className="text-3xl font-semibold">Your saved results</h1>
+      <h1 className="text-4xl font-normal sm:text-5xl">Your saved results</h1>
       <SavedResults results={saved.data} failed={saved.isError} onRetry={() => saved.refetch()} />
       <DataSettings />
     </div>

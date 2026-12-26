@@ -17,7 +17,7 @@ type SafetyPanelProps = {
 export function SafetyPanel({ flags, helplines, onAcknowledge }: SafetyPanelProps) {
   return (
     <section aria-labelledby="safety-heading" className="flex flex-col gap-4">
-      <h2 id="safety-heading" className="text-2xl font-semibold">
+      <h2 id="safety-heading" className="text-4xl font-medium">
         Please read this first
       </h2>
       <ul className="text-lg">

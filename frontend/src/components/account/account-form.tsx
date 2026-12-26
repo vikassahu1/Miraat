@@ -50,7 +50,7 @@ function SignedIn({ email }: { email: string | null | undefined }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-semibold">Your account</h1>
+      <h1 className="text-4xl font-normal sm:text-5xl">Your account</h1>
       <p className="text-lg">
         Signed in as <strong className="font-semibold">{email}</strong>.
       </p>
@@ -131,8 +131,8 @@ export function AccountForm() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-      <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-semibold outline-none">
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <h1 ref={headingRef} tabIndex={-1} className="text-4xl font-normal sm:text-5xl outline-none">
         {COPY[mode].title}
       </h1>
       {claiming && mode === "sign-up" && (

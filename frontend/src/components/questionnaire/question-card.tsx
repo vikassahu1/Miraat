@@ -31,9 +31,9 @@ export function QuestionCard({ stem, item, value, onSelect, onNext }: QuestionCa
   };
 
   return (
-    <div className="flex flex-col gap-4" onKeyDown={onKeyDown}>
+    <div className="flex flex-col gap-5" onKeyDown={onKeyDown}>
       <p className="text-muted-foreground">{stem}</p>
-      <h2 id={`item-${item.id}`} className="text-2xl font-semibold">
+      <h2 id={`item-${item.id}`} className="text-3xl font-normal sm:text-4xl">
         {item.text}
       </h2>
       <RadioGroup
@@ -46,7 +46,7 @@ export function QuestionCard({ stem, item, value, onSelect, onNext }: QuestionCa
         {item.options.map(({ label, score }, index) => (
           <label
             key={score}
-            className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border bg-card px-4 py-3 text-lg has-data-[state=checked]:border-primary has-data-[state=checked]:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            className="flex min-h-16 cursor-pointer items-center gap-4 rounded-xl border bg-card px-5 py-3 text-lg has-data-[state=checked]:border-primary transition-colors hover:border-input has-data-[state=checked]:bg-dawn has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
           >
             <RadioGroupItem value={String(score)} />
             <span className="flex-1">{label}</span>
@@ -56,7 +56,7 @@ export function QuestionCard({ stem, item, value, onSelect, onNext }: QuestionCa
           </label>
         ))}
       </RadioGroup>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground pointer-coarse:hidden">
         Press a number to choose an answer, then Enter for the next question.
       </p>
     </div>

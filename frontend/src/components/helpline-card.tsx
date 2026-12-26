@@ -17,9 +17,9 @@ export function HelplineCard({ helpline }: { helpline: Helpline }) {
     helpline;
 
   return (
-    <article className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+    <article className="flex flex-col gap-3 rounded-xl border bg-card p-6">
       <div>
-        <h2 className="text-lg font-semibold">{name}</h2>
+        <h2 className="text-xl font-semibold">{name}</h2>
         <p className="text-muted-foreground">{description}</p>
       </div>
       <ul className="flex flex-col gap-2">
@@ -27,7 +27,7 @@ export function HelplineCard({ helpline }: { helpline: Helpline }) {
           <li>
             <a
               href={dialLink(number)}
-              className="inline-flex min-h-10 items-center gap-2 text-2xl font-semibold text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-10 items-center gap-3 text-3xl font-semibold text-primary underline-offset-4 hover:underline"
             >
               <Phone aria-hidden className="size-5" />
               <span className="sr-only">Call {name}: </span>

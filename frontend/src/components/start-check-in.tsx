@@ -9,9 +9,14 @@ import { useStartSession } from "@/lib/api/queries";
 type StartCheckInProps = {
   label?: string;
   variant?: "default" | "outline";
+  className?: string;
 };
 
-export function StartCheckIn({ label = "Start a private check-in", variant }: StartCheckInProps) {
+export function StartCheckIn({
+  label = "Start a private check-in",
+  variant,
+  className,
+}: StartCheckInProps) {
   const router = useRouter();
   const startSession = useStartSession();
 
@@ -19,7 +24,13 @@ export function StartCheckIn({ label = "Start a private check-in", variant }: St
 
   return (
     <div className="flex flex-col gap-3">
-      <Button size="lg" variant={variant} onClick={start} disabled={startSession.isPending}>
+      <Button
+        size="lg"
+        variant={variant}
+        className={className}
+        onClick={start}
+        disabled={startSession.isPending}
+      >
         {startSession.isPending ? "Starting..." : label}
       </Button>
       {startSession.isError && <InlineError onRetry={start} />}

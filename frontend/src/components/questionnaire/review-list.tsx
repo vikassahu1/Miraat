@@ -9,11 +9,11 @@ type ReviewListProps = {
 
 export function ReviewList({ items, answers, onChange }: ReviewListProps) {
   return (
-    <ol className="flex flex-col divide-y rounded-lg border bg-card">
+    <ol className="flex flex-col divide-y rounded-xl border bg-card">
       {items.map((item, index) => {
         const answer = item.options.find((option) => option.score === answers[item.id]);
         return (
-          <li key={item.id} className="flex items-start justify-between gap-4 p-4">
+          <li key={item.id} className="flex items-start justify-between gap-4 p-5">
             <div>
               <p>{item.text}</p>
               <p className={answer ? "font-semibold" : "text-destructive"}>

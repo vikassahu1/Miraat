@@ -16,7 +16,12 @@ export async function answerAll(page: Page, option: number, last = option) {
 export async function expectNoSeriousViolations(page: Page) {
   // Contrast is measured on the colour at that moment, so let hover and fade transitions end.
   await page.mouse.move(0, 0);
-  await page.waitForFunction(() => document.getAnimations().length === 0);
+  // Animations tied to scrolling never end, so only timed ones count.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(({ timeline, playState }) => timeline !== document.timeline || playState === "finished"),
+  );
   const { violations } = await new AxeBuilder({ page }).analyze();
   const serious = violations.filter(({ impact }) => impact === "serious" || impact === "critical");
   expect(serious.map(({ id, nodes }) => `${id}: ${nodes.map((n) => n.target)}`)).toEqual([]);
